@@ -14,6 +14,12 @@ public class Manager : MonoBehaviour
     [Header("Util")]
     public float timescale;
 
+
+    private IGeneticAlgorithm hunters;
+    private IGeneticAlgorithm prey;
+    private int generation = 0;
+
+
     public void Awake()
     {
         Time.timeScale = timescale;
