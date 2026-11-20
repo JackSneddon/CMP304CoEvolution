@@ -18,5 +18,5 @@ public interface IGeneticAlgorithm
     /// Find the DNA of a parent to be used in reproduction using some heuristic
     /// </summary>
     /// <returns>Parent DNA</returns>
-    private DNA ChooseParent();
+    public DNA ChooseParent();
 }
