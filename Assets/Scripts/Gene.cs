@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
-class Chromosome
+public class Chromosome
 {
     public enum Direction { N, NE, E, SE, S, SW, W, NW };
     public enum Distance { Imminent, Near, Medium, Far };
