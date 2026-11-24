@@ -7,9 +7,12 @@ public class DNA
     public Chromosome[] genes;
     public float fitness;
 
-    public DNA(int size, bool initGeneToRandom = true)
+    private Func<int, float> calcFitness;
+
+    public DNA(int size, Func<int, float> fitFunc, bool initGeneToRandom = true)
     {
         genes = new Chromosome[size];
+        calcFitness = fitFunc;
 
         if(initGeneToRandom)
         {
@@ -22,10 +25,15 @@ public class DNA
 
     public DNA Crossover(DNA otherParent)
     {
-        DNA child = new DNA(genes.Length, false);
+        DNA child = new DNA(genes.Length, calcFitness, false);
 
         // TODO: IMPLEMENT CROSSOVER FUNCTION
 
         return child;
+    }
+
+    public void Mutate(float rate)
+    {
+
     }
 }

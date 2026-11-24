@@ -15,14 +15,18 @@ public class Manager : MonoBehaviour
     public float timescale;
 
 
-    private IGeneticAlgorithm hunters;
-    private IGeneticAlgorithm prey;
+    private GeneticPopulation hunters;
+    private GeneticPopulation prey;
     private int generation = 0;
 
+    private System.Random random;
 
     public void Awake()
     {
         Time.timeScale = timescale;
+        random = new System.Random();
+
+
     }
 
     public void Update()
