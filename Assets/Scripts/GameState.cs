@@ -6,10 +6,14 @@ public class GameState
 {
     private Chromosome state;
     public int stateID;
+    public int friend;
+    public int enemy;
 
-    public void UpdateState(Chromosome newState)
+    public void UpdateState(Chromosome newState, int _friend, int _enemy)
     {
         state = newState;
+        friend = _friend;
+        enemy = _enemy;
         SetID();
     }
 

@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
-using UnityEditor.Tilemaps;
+using System.Linq;
 
 public class GeneticPopulation
 {
@@ -63,12 +63,29 @@ public class GeneticPopulation
     /// </summary>
     public void CalculateFitness()
     {
+        DNA best = population[0];
 
+        for(int i = 0; i < population.Count; i++)
+        {
+            if(population[i].CalculateFitness(i) > best.fitness)
+            {
+                best = population[i];
+            }
+        }
+
+        bestFitness = best.fitness;
+        bestGenes = best.Clone();
+
+        population = population.OrderBy(ch => ch.fitness).ToList();
     }
 
     /// <summary>
     /// Find the DNA of a parent to be used in reproduction using some heuristic
     /// </summary>
     /// <returns>Parent DNA</returns>
-    public DNA ChooseParent();
+    public DNA ChooseParent()
+    {
+        int randomIndex = random.Next(population.Count / 2);
+        return population[randomIndex + (population.Count / 2)];
+    }
 }

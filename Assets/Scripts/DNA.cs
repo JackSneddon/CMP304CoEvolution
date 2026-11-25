@@ -36,4 +36,15 @@ public class DNA
     {
 
     }
+
+    public float CalculateFitness(int idx)
+    {
+        fitness = calcFitness(idx);
+        return fitness;
+    }
+
+    public DNA Clone()
+    {
+        return (DNA)this.MemberwiseClone();
+    }
 }
