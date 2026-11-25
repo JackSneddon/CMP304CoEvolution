@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Manager : MonoBehaviour
@@ -12,6 +14,9 @@ public class Manager : MonoBehaviour
     [Header("Environment Config")]
     public Transform hunterSpawnpoint;
     public Transform preySpawnpoint;
+    public GameObject hunterPrefab;
+    public GameObject preyPrefab;
+    public GameObject berryPrefab;
 
     [Header("Util")]
     public float timescale;
@@ -20,6 +25,10 @@ public class Manager : MonoBehaviour
     private float timeLeft;
     private GeneticPopulation hunters;
     private GeneticPopulation prey;
+    private List<Hunter> allHunters = new List<Hunter>();
+    private List<Prey> allPrey = new List<Prey>();
+    private List<GameObject> allBerries = new List<GameObject>();
+
     private int generation = 0;
 
     private System.Random random;
@@ -27,8 +36,6 @@ public class Manager : MonoBehaviour
     public void Awake()
     {
         Time.timeScale = timescale;
-        random = new System.Random();
-
         random = new System.Random();
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
@@ -41,17 +48,33 @@ public class Manager : MonoBehaviour
         {
             timeLeft -= Time.deltaTime;
 
-            
+            UpdateAndMoveCreatures();
         }
         else // sim over, new generation time
         {
             
 
-            float preyGoalTotal = 0f;
-            float huntersGoalTotal = 0f;
+            float preyGoalAvg = 0f;
+            float preyHealthAvg = 0f;
+            float huntersGoalAvg = 0f;
 
-            // for each creature in each set get the total of their goal
-            // then display the biggest and the average
+            foreach(var p in allPrey)
+            {
+                preyGoalAvg += p.berriesEaten;
+                preyHealthAvg += p.health;
+            }
+            foreach (var p in allHunters)
+            {
+                huntersGoalAvg += p.preyEaten;
+            }
+
+            huntersGoalAvg /= hunterPopulationSize;
+            preyGoalAvg /= preyPopulationSize;
+            preyHealthAvg /= preyPopulationSize;
+
+            Debug.Log("Generation " + generation + "avg prey eaten: " + huntersGoalAvg);
+            Debug.Log("Generation " + generation + "avg berries eaten: " + preyGoalAvg);
+            Debug.Log("Generation " + generation + "avg prey health: " + preyHealthAvg);
 
             generation++;
 
@@ -66,24 +89,129 @@ public class Manager : MonoBehaviour
 
                 CreatePreyGeneration();
                 CreateHunterGeneration();
-
+                SpawnNewBerries();
             }
         }
+    }
+
+    private void SpawnNewBerries()
+    {
+        
+    }
+
+    private void UpdateAndMoveCreatures()
+    {
+        foreach(Prey p in allPrey)
+        {
+            GameObject closestBerry = FindClosestBerry(p.transform.position, out float berryDist);
+            Hunter closestHunter = FindClosestHunter(p.transform.position, out float hunterDist);
+
+            Chromosome state = new Chromosome();
+            state.NearestEnemyDir = Chromosome.ToDir(closestHunter.transform.position - p.transform.position);
+            state.NearestFriendDir = Chromosome.ToDir(closestBerry.transform.position - p.transform.position);
+            state.NearestEnemyDist = Chromosome.ToDist(hunterDist);
+            state.NearestFriendDist = Chromosome.ToDist(berryDist);
+
+            p.SetGameState(new GameState(state));
+        }
+    }
+
+    private GameObject FindClosestBerry(Vector3 p, out float closestD)
+    {
+        GameObject closestB = null;
+        closestD = float.PositiveInfinity;
+        foreach (GameObject b in allBerries)
+        {
+            var d = Vector3.SqrMagnitude(b.transform.position - p);
+            if (d < closestD)
+            {
+                closestD = d;
+                closestB = b;
+            }
+        }
+
+        return closestB;
+    }
+
+    private Prey FindClosestPrey(Vector3 p, out float closestD)
+    {
+        Prey closestP = null;
+        closestD = float.PositiveInfinity;
+        foreach(Prey prey in allPrey)
+        {
+            var d = Vector3.SqrMagnitude(prey.transform.position - p);
+            if (d < closestD)
+            {
+                closestD = d;
+                closestP = prey;
+            }
+        }
+
+        return closestP;
+    }
+
+    private Hunter FindClosestHunter(Vector3 p, out float closestD)
+    {
+        Hunter closestH = null;
+        closestD = float.PositiveInfinity;
+        foreach (Hunter h in allHunters)
+        {
+            var d = Vector3.SqrMagnitude(h.transform.position - p);
+            if (d < closestD)
+            {
+                closestD = d;
+                closestH = h;
+            }
+        }
+
+        return closestH;
     }
 
     private void CreatePreyGeneration()
     {
         prey.NewGeneration();
+
+        foreach(var p in allPrey)
+        {
+            Destroy(p.gameObject);
+        }
+        allPrey.Clear();
+
+        for(int i=0; i<preyPopulationSize; i++)
+        {
+            GameObject g = Instantiate(preyPrefab, preySpawnpoint.position, Quaternion.identity);
+            Prey p = g.GetComponent<Prey>();
+            p.Init(Chromosome.DNALength());
+            p.SetDNA(prey.population[i]);
+
+            allPrey.Add(p);
+        }
     }
 
     private void CreateHunterGeneration()
     {
         hunters.NewGeneration();
+
+        foreach (var h in allHunters)
+        {
+            Destroy(h.gameObject);
+        }
+        allHunters.Clear();
+
+        for (int i = 0; i < hunterPopulationSize; i++)
+        {
+            GameObject g = Instantiate(hunterPrefab, hunterSpawnpoint.position, Quaternion.identity);
+            Hunter h = g.GetComponent<Hunter>();
+            h.Init(Chromosome.DNALength());
+            h.SetDNA(hunters.population[i]);
+
+            allHunters.Add(h);
+        }
     }
 
     private void StopGame()
     {
-
+        Debug.Log("Complete sim yay");
     }
 
     public float HunterFitness(int idx)

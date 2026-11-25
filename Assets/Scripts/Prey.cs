@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -17,8 +18,8 @@ public class Prey : MonoBehaviour, ICreature
     private float speed = 1f;
 
     // tracking
-    private int berriesEaten = 0;
-    private int health = 10;
+    public int berriesEaten = 0;
+    public int health = 10;
     private bool isDead { get { return health > 0; } }
 
     // visuals
@@ -26,7 +27,7 @@ public class Prey : MonoBehaviour, ICreature
     public Sprite dead;
 
     // actions
-    DNA actionSet;
+    List<Action> actions = new List<Action>();
     private int actionSize;
     private int stateSize;
 
@@ -59,18 +60,63 @@ public class Prey : MonoBehaviour, ICreature
             return;
         }
 
-        actionSet = dna.Clone();
-        ApplyDNAStateRange();
+        actions.Clear();
+        foreach(var c in dna.genes)
+        {
+            actions.Add((Action)Chromosome.ToID(c));
+        }
     }
-    public void ApplyDNAStateRange()
-    {
-    }
+
     public void SetGameState(GameState state)
     {
-
+        this.state = state.Clone();
     }
+
     public void SelectAction()
     {
+        if(state.stateID > actions.Count)
+        {
+            Debug.LogError("ERROR: Cant select action for state id: " + state.stateID);
+            return;
+        }
 
+        action = actions[state.stateID];
+    }
+
+    public void ApplyAction()
+    {
+        var dir = new Vector3(0,0,0);
+        switch(action)
+        {
+            case Action.Up:
+                dir += new Vector3(0, speed * Time.deltaTime, 0);
+                break;
+            case Action.Down:
+                dir -= new Vector3(0, speed * Time.deltaTime, 0);
+                break;
+            case Action.Left:
+                dir -= new Vector3(speed * Time.deltaTime, 0, 0);
+                break;
+            case Action.Right:
+                dir += new Vector3(speed * Time.deltaTime, 0, 0);
+                break;
+        }
+
+
+        transform.rotation = Quaternion.LookRotation(transform.position + dir, transform.up);
+        transform.position += dir;
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if(other.gameObject.CompareTag("Hunter"))
+        {
+            health -= 10;
+        }
+        else if(other.gameObject.CompareTag("Berry"))
+        {
+            Destroy(other.gameObject);
+            berriesEaten++;
+        }
     }
 }
