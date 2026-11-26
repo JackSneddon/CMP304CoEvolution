@@ -74,7 +74,7 @@ public class Prey : MonoBehaviour, ICreature
 
     public void SelectAction()
     {
-        if(state.stateID > actions.Count)
+        if(state.stateID >= actions.Count)
         {
             Debug.LogError("ERROR: Cant select action for state id: " + state.stateID);
             return;
@@ -85,6 +85,8 @@ public class Prey : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
+        if (health <= 0) return;
+
         var dir = new Vector3(0,0,0);
         switch(action)
         {
@@ -112,10 +114,11 @@ public class Prey : MonoBehaviour, ICreature
         if(other.gameObject.CompareTag("Hunter"))
         {
             health -= 10;
+            GetComponent<SpriteRenderer>().sprite = dead;
         }
         else if(other.gameObject.CompareTag("Berry"))
         {
-            Destroy(other.gameObject);
+            other.gameObject.transform.position = new Vector3(0, 1000, 0);
             berriesEaten++;
         }
     }

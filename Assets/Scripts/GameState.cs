@@ -9,12 +9,15 @@ public class GameState
 
     public GameState(Chromosome state)
     {
-        this.state = state;
+        UpdateState(state);
     }
+
+
+    public GameState() { }
 
     public void UpdateState(Chromosome newState)
     {
-        state = newState;
+        state = newState.Clone();
         SetID();
     }
 

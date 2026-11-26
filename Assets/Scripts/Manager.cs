@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class Manager : MonoBehaviour
@@ -39,7 +40,7 @@ public class Manager : MonoBehaviour
         random = new System.Random();
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
-        prey = new GeneticPopulation(hunterPopulationSize, random, PreyFitness, mutationRate);
+        prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);
     }
 
     public void Update()
@@ -96,12 +97,15 @@ public class Manager : MonoBehaviour
 
     private void SpawnNewBerries()
     {
-        
+        for(int i = 0; i < preyPopulationSize * 2; i++)
+        {
+            allBerries.Add(Instantiate(berryPrefab, new Vector3(random.Next(-10, 10), random.Next(-5, 5), 0), Quaternion.identity));
+        }
     }
 
     private void UpdateAndMoveCreatures()
     {
-        foreach(Prey p in allPrey)
+        Parallel.ForEach(allPrey, p =>
         {
             GameObject closestBerry = FindClosestBerry(p.transform.position, out float berryDist);
             Hunter closestHunter = FindClosestHunter(p.transform.position, out float hunterDist);
@@ -113,6 +117,33 @@ public class Manager : MonoBehaviour
             state.NearestFriendDist = Chromosome.ToDist(berryDist);
 
             p.SetGameState(new GameState(state));
+            p.SelectAction();
+            
+        });
+
+        Parallel.ForEach(allHunters, h =>
+        {
+            Prey closestPrey = FindClosestPrey(h.transform.position, out float preyDist);
+            Hunter closestHunter = FindClosestHunter(h.transform.position, out float hunterDist);
+
+            Chromosome state = new Chromosome();
+            state.NearestEnemyDir = Chromosome.ToDir(closestPrey.transform.position - h.transform.position);
+            state.NearestFriendDir = Chromosome.ToDir(closestHunter.transform.position - h.transform.position);
+            state.NearestEnemyDist = Chromosome.ToDist(preyDist);
+            state.NearestFriendDist = Chromosome.ToDist(hunterDist);
+
+            h.SetGameState(new GameState(state));
+            h.SelectAction();
+            
+        });
+
+        foreach(var p in allPrey)
+        {
+            p.ApplyAction();
+        }
+        foreach(var h in allHunters)
+        {
+            h.ApplyAction();
         }
     }
 

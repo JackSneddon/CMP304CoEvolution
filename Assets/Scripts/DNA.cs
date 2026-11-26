@@ -18,7 +18,7 @@ public class DNA
         {
             for(int i =0; i < genes.Length; i++)
             {
-                //genes[i] = getRandomGene();
+                genes[i] = new Chromosome();
             }
         }
     }

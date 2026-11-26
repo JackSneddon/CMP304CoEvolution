@@ -44,4 +44,9 @@ public class Chromosome
     {
         return (Distance)Mathf.FloorToInt((d/400f) * 3f);
     }
+
+    public Chromosome Clone()
+    {
+        return (Chromosome)this.MemberwiseClone();
+    }
 }

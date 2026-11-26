@@ -68,7 +68,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     public void SelectAction()
     {
-        if (state.stateID > actions.Count)
+        if (state.stateID >= actions.Count)
         {
             Debug.LogError("ERROR: Cant select action for state id: " + state.stateID);
             return;
