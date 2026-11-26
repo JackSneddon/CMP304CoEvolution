@@ -782,7 +782,7 @@ Transform:
   m_GameObject: {fileID: 549918318}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -798,8 +798,6 @@ Transform:
   - {fileID: 514085178}
   - {fileID: 1245841981}
   - {fileID: 885376154}
-  - {fileID: 815347835}
-  - {fileID: 924404516}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &619394800
@@ -880,6 +878,10 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 168561232519626824
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.Light2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache: []
     - rid: 4439321545945645056
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
@@ -887,7 +889,7 @@ MonoBehaviour:
         m_SelectedSource:
           rid: -2
         m_Provider2DCache:
-          rid: -2
+          rid: 168561232519626824
 --- !u!4 &619394802
 Transform:
   m_ObjectHideFlags: 0
@@ -1094,12 +1096,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 815347834}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -5.72, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 549918319}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &849553076
 GameObject:
@@ -1384,12 +1386,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 924404515}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 5.72, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 549918319}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &998939865
 GameObject:
@@ -1436,7 +1438,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Manager
   maxGenerations: 5
-  timePerGeneration: 100000
+  timePerGeneration: 30
   mutationRate: 0.01
   hunterPopulationSize: 50
   preyPopulationSize: 50
@@ -1445,7 +1447,7 @@ MonoBehaviour:
   hunterPrefab: {fileID: 4446826689385315825, guid: 755aebcf8dd3c2546bf005829bffe4e7, type: 3}
   preyPrefab: {fileID: 5139605386492381753, guid: 9ac6a65199e50e94e9096676b31b48a9, type: 3}
   berryPrefab: {fileID: 3666533116068923357}
-  timescale: 50
+  timescale: 100
 --- !u!1 &1046496086
 GameObject:
   m_ObjectHideFlags: 0
@@ -2642,6 +2644,8 @@ SceneRoots:
   m_Roots:
   - {fileID: 519420032}
   - {fileID: 619394802}
+  - {fileID: 815347835}
+  - {fileID: 924404516}
   - {fileID: 549918319}
   - {fileID: 998939866}
   - {fileID: 8157804661790627170}

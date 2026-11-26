@@ -23,14 +23,15 @@ public class Manager : MonoBehaviour
     public float timescale;
 
 
-    private float timeLeft;
+    private float timeLeft = 0;
     private GeneticPopulation hunters;
     private GeneticPopulation prey;
     private List<Hunter> allHunters = new List<Hunter>();
     private List<Prey> allPrey = new List<Prey>();
-    private List<GameObject> allBerries = new List<GameObject>();
+    private List<Berry> allBerries = new List<Berry>();
 
     private int generation = 0;
+    private bool simulating;
 
     private System.Random random;
 
@@ -41,56 +42,67 @@ public class Manager : MonoBehaviour
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
         prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);
+
+
+        timeLeft = timePerGeneration;
+        CreatePreyGeneration();
+        CreateHunterGeneration();
+        SpawnNewBerries();
+
+        simulating = true;
     }
 
     public void Update()
     {
-        if(timeLeft > 0) // keep runnign current sim
+        if(simulating)
         {
-            timeLeft -= Time.deltaTime;
-
-            UpdateAndMoveCreatures();
-        }
-        else // sim over, new generation time
-        {
-            
-
-            float preyGoalAvg = 0f;
-            float preyHealthAvg = 0f;
-            float huntersGoalAvg = 0f;
-
-            foreach(var p in allPrey)
+            if (timeLeft > 0) // keep runnign current sim
             {
-                preyGoalAvg += p.berriesEaten;
-                preyHealthAvg += p.health;
+                timeLeft -= Time.deltaTime;
+
+                UpdateAndMoveCreatures();
             }
-            foreach (var p in allHunters)
+            else // sim over, new generation time
             {
-                huntersGoalAvg += p.preyEaten;
-            }
-
-            huntersGoalAvg /= hunterPopulationSize;
-            preyGoalAvg /= preyPopulationSize;
-            preyHealthAvg /= preyPopulationSize;
-
-            Debug.Log("Generation " + generation + "avg prey eaten: " + huntersGoalAvg);
-            Debug.Log("Generation " + generation + "avg berries eaten: " + preyGoalAvg);
-            Debug.Log("Generation " + generation + "avg prey health: " + preyHealthAvg);
-
-            generation++;
-
-            if(generation >= maxGenerations) // end sim
-            {
-                StopGame();
-            }
-            else // new generation time
-            {
-                timeLeft = timePerGeneration;
 
 
-                CreatePreyGeneration();
-                CreateHunterGeneration();
-                SpawnNewBerries();
+                float preyGoalAvg = 0f;
+                float preyHealthAvg = 0f;
+                float huntersGoalAvg = 0f;
+
+                foreach (var p in allPrey)
+                {
+                    preyGoalAvg += p.berriesEaten;
+                    preyHealthAvg += p.health;
+                }
+                foreach (var p in allHunters)
+                {
+                    huntersGoalAvg += p.preyEaten;
+                }
+
+                huntersGoalAvg /= hunterPopulationSize;
+                preyGoalAvg /= preyPopulationSize;
+                preyHealthAvg /= preyPopulationSize;
+
+                Debug.Log("Generation " + generation + " avg prey eaten: " + huntersGoalAvg);
+                Debug.Log("Generation " + generation + " avg berries eaten: " + preyGoalAvg);
+                Debug.Log("Generation " + generation + " avg prey health: " + preyHealthAvg);
+
+                generation++;
+
+                if (generation >= maxGenerations) // end sim
+                {
+                    StopGame();
+                }
+                else // new generation time
+                {
+                    timeLeft = timePerGeneration;
+
+
+                    CreatePreyGeneration();
+                    CreateHunterGeneration();
+                    SpawnNewBerries();
+                }
             }
         }
     }
@@ -99,7 +111,9 @@ public class Manager : MonoBehaviour
     {
         for(int i = 0; i < preyPopulationSize * 2; i++)
         {
-            allBerries.Add(Instantiate(berryPrefab, new Vector3(random.Next(-10, 10), random.Next(-5, 5), 0), Quaternion.identity));
+            GameObject b = Instantiate(berryPrefab, new Vector3(random.Next(-10, 10), random.Next(-5, 5), 0), Quaternion.identity);
+            b.SetActive(true);
+            allBerries.Add(b.GetComponent<Berry>());
         }
     }
 
@@ -107,12 +121,12 @@ public class Manager : MonoBehaviour
     {
         Parallel.ForEach(allPrey, p =>
         {
-            GameObject closestBerry = FindClosestBerry(p.transform.position, out float berryDist);
-            Hunter closestHunter = FindClosestHunter(p.transform.position, out float hunterDist);
+            Berry closestBerry = FindClosestBerry(p.lastPos, out float berryDist);
+            Hunter closestHunter = FindClosestHunter(p.lastPos, out float hunterDist, null);
 
             Chromosome state = new Chromosome();
-            state.NearestEnemyDir = Chromosome.ToDir(closestHunter.transform.position - p.transform.position);
-            state.NearestFriendDir = Chromosome.ToDir(closestBerry.transform.position - p.transform.position);
+            state.NearestEnemyDir = Chromosome.ToDir(closestHunter.lastPos - p.lastPos);
+            state.NearestFriendDir = Chromosome.ToDir(closestBerry.lastPos - p.lastPos);
             state.NearestEnemyDist = Chromosome.ToDist(hunterDist);
             state.NearestFriendDist = Chromosome.ToDist(berryDist);
 
@@ -123,12 +137,12 @@ public class Manager : MonoBehaviour
 
         Parallel.ForEach(allHunters, h =>
         {
-            Prey closestPrey = FindClosestPrey(h.transform.position, out float preyDist);
-            Hunter closestHunter = FindClosestHunter(h.transform.position, out float hunterDist);
+            Prey closestPrey = FindClosestPrey(h.lastPos, out float preyDist);
+            Hunter closestHunter = FindClosestHunter(h.lastPos, out float hunterDist, h);
 
             Chromosome state = new Chromosome();
-            state.NearestEnemyDir = Chromosome.ToDir(closestPrey.transform.position - h.transform.position);
-            state.NearestFriendDir = Chromosome.ToDir(closestHunter.transform.position - h.transform.position);
+            state.NearestEnemyDir = Chromosome.ToDir(closestPrey.lastPos - h.lastPos);
+            state.NearestFriendDir = Chromosome.ToDir(closestHunter.lastPos - h.lastPos);
             state.NearestEnemyDist = Chromosome.ToDist(preyDist);
             state.NearestFriendDist = Chromosome.ToDist(hunterDist);
 
@@ -147,13 +161,13 @@ public class Manager : MonoBehaviour
         }
     }
 
-    private GameObject FindClosestBerry(Vector3 p, out float closestD)
+    private Berry FindClosestBerry(Vector3 p, out float closestD)
     {
-        GameObject closestB = null;
+        Berry closestB = null;
         closestD = float.PositiveInfinity;
-        foreach (GameObject b in allBerries)
+        foreach (Berry b in allBerries)
         {
-            var d = Vector3.SqrMagnitude(b.transform.position - p);
+            var d = Vector3.SqrMagnitude(b.lastPos - p);
             if (d < closestD)
             {
                 closestD = d;
@@ -170,7 +184,7 @@ public class Manager : MonoBehaviour
         closestD = float.PositiveInfinity;
         foreach(Prey prey in allPrey)
         {
-            var d = Vector3.SqrMagnitude(prey.transform.position - p);
+            var d = Vector3.SqrMagnitude(prey.lastPos - p);
             if (d < closestD)
             {
                 closestD = d;
@@ -181,13 +195,15 @@ public class Manager : MonoBehaviour
         return closestP;
     }
 
-    private Hunter FindClosestHunter(Vector3 p, out float closestD)
+    private Hunter FindClosestHunter(Vector3 p, out float closestD, in Hunter caller)
     {
         Hunter closestH = null;
         closestD = float.PositiveInfinity;
         foreach (Hunter h in allHunters)
         {
-            var d = Vector3.SqrMagnitude(h.transform.position - p);
+            if (h==caller) continue;
+
+            var d = Vector3.SqrMagnitude(h.lastPos - p);
             if (d < closestD)
             {
                 closestD = d;
@@ -243,6 +259,7 @@ public class Manager : MonoBehaviour
     private void StopGame()
     {
         Debug.Log("Complete sim yay");
+        simulating = false;
     }
 
     public float HunterFitness(int idx)

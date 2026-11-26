@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 696225753873722329}
   - component: {fileID: 855703589767110004}
   - component: {fileID: 6277567185103740609}
-  - component: {fileID: 4802421603679971292}
+  - component: {fileID: 2558259680133603275}
   m_Layer: 0
   m_Name: Berry
   m_TagString: Berry
@@ -158,7 +158,7 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.08
---- !u!114 &4802421603679971292
+--- !u!114 &2558259680133603275
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -167,7 +167,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5283815953298524097}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a50c303b594c8274d9756014b296c5c0, type: 3}
+  m_Script: {fileID: 11500000, guid: 7cbc1735d3309e64c9b29589b677be79, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hunter
-  preyEaten: 0
+  m_EditorClassIdentifier: Assembly-CSharp::Berry
+  lastPos: {x: 0, y: 0, z: 0}

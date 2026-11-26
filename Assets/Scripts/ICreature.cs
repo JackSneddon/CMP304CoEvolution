@@ -5,6 +5,14 @@ using UnityEngine;
 
 public interface ICreature
 {
+    public enum MoveAction
+    {
+        None,
+        Up,
+        Down,
+        Left,
+        Right
+    };
     public void Init(int stateSize);
     public void SetDNA(DNA dna);
     public void SetGameState(GameState state);

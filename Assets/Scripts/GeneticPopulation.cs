@@ -23,11 +23,11 @@ public class GeneticPopulation
         this.random = random;
 
         DNALength = Chromosome.DNALength();
-        bestGenes = new DNA(DNALength, fitFun, false);
+        bestGenes = new DNA(DNALength, fitFun,random, false);
 
         for(int i = 0; i < populationSize; i++)
         {
-            population.Add(new DNA(DNALength, fitFun, true));
+            population.Add(new DNA(DNALength, fitFun, random, true));
         }
     }
 

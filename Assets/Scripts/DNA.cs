@@ -1,40 +1,53 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class DNA
 {
-    public Chromosome[] genes;
+
+
+    public ICreature.MoveAction[] genes;
     public float fitness;
 
     private Func<int, float> calcFitness;
+    private System.Random random;
 
-    public DNA(int size, Func<int, float> fitFunc, bool initGeneToRandom = true)
+    public DNA(int size, Func<int, float> fitFunc, System.Random random, bool initGeneToRandom = true)
     {
-        genes = new Chromosome[size];
+        this.random = random;
+        genes = new ICreature.MoveAction[size];
         calcFitness = fitFunc;
 
         if(initGeneToRandom)
         {
             for(int i =0; i < genes.Length; i++)
             {
-                genes[i] = new Chromosome();
+                genes[i] = (ICreature.MoveAction)random.Next(Enum.GetNames(typeof(ICreature.MoveAction)).Length);
             }
         }
     }
 
     public DNA Crossover(DNA otherParent)
     {
-        DNA child = new DNA(genes.Length, calcFitness, false);
+        DNA child = this.Clone();
 
-        // TODO: IMPLEMENT CROSSOVER FUNCTION
+        for(int i =0; i < child.genes.Length; i++)
+        {
+            child.genes[i] = (i & 1) == 1 ? child.genes[i] : otherParent.genes[i];
+        }
 
         return child;
     }
 
     public void Mutate(float rate)
     {
-
+        for(int i =0; i <genes.Length; i++)
+        {
+            if(random.Next(0, 1000) * 0.001f < rate)
+            {
+                var moves = Enum.GetValues(typeof(ICreature.MoveAction));
+                genes[i] = (ICreature.MoveAction)moves.GetValue(random.Next(0, moves.Length));
+            }
+        }
     }
 
     public float CalculateFitness(int idx)

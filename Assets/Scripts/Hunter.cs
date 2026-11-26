@@ -1,19 +1,10 @@
 
 using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Hunter : MonoBehaviour, ICreature
 {
-    public enum Action
-    {
-        None,
-        Up,
-        Down,
-        Left,
-        Right
-    };
 
     private float speed = 1f;
 
@@ -22,22 +13,30 @@ public class Hunter : MonoBehaviour, ICreature
 
 
     // actions
-    List<Action> actions = new List<Action>();
+    List<ICreature.MoveAction> actions = new List<ICreature.MoveAction>();
     private int actionSize;
     private int stateSize;
 
-    Action action;
+    ICreature.MoveAction action;
 
     private GameState state = new GameState();
 
+    public Vector3 lastPos = new Vector3();
+
     private void Awake()
     {
-        actionSize = Enum.GetNames(typeof(Action)).Length;
+        actionSize = Enum.GetNames(typeof(ICreature.MoveAction)).Length;
     }
 
     private void Start()
     {
-        action = Action.None;
+        action = ICreature.MoveAction.None;
+        lastPos = transform.position;
+    }
+
+    private void Update()
+    {
+        lastPos = transform.position;
     }
 
     public void Init(int stateSize)
@@ -57,7 +56,7 @@ public class Hunter : MonoBehaviour, ICreature
         actions.Clear();
         foreach (var c in dna.genes)
         {
-            actions.Add((Action)Chromosome.ToID(c));
+            actions.Add(c);
         }
     }
 
@@ -82,22 +81,22 @@ public class Hunter : MonoBehaviour, ICreature
         var dir = new Vector3(0, 0, 0);
         switch (action)
         {
-            case Action.Up:
+            case ICreature.MoveAction.Up:
                 dir += new Vector3(0, speed * Time.deltaTime, 0);
                 break;
-            case Action.Down:
+            case ICreature.MoveAction.Down:
                 dir -= new Vector3(0, speed * Time.deltaTime, 0);
                 break;
-            case Action.Left:
+            case ICreature.MoveAction.Left:
                 dir -= new Vector3(speed * Time.deltaTime, 0, 0);
                 break;
-            case Action.Right:
+            case ICreature.MoveAction.Right:
                 dir += new Vector3(speed * Time.deltaTime, 0, 0);
                 break;
         }
 
 
-        transform.rotation = Quaternion.LookRotation(transform.position + dir, transform.up);
+        transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Atan2(dir.x,dir.y)));
         transform.position += dir;
     }
 
@@ -105,6 +104,7 @@ public class Hunter : MonoBehaviour, ICreature
     {
         if (other.gameObject.CompareTag("Prey"))
         {
+            if (other.gameObject.GetComponent<Prey>().isDead) return;
             preyEaten++;
         }
     }
