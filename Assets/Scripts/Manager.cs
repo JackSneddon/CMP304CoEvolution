@@ -118,10 +118,15 @@ public class Manager : MonoBehaviour
         allBerries.Clear();
         for(int i = 0; i < preyPopulationSize * 2; i++)
         {
-            GameObject b = Instantiate(berryPrefab, new Vector3(random.Next(Mathf.FloorToInt(bounds.xMin), Mathf.FloorToInt(bounds.xMax)), random.Next(Mathf.FloorToInt(bounds.yMin), Mathf.FloorToInt(bounds.yMax)), 0), Quaternion.identity);
+            GameObject b = Instantiate(berryPrefab, new Vector3(RandInRange(Mathf.FloorToInt(bounds.xMin), Mathf.FloorToInt(bounds.xMax)), RandInRange(Mathf.FloorToInt(bounds.yMin), Mathf.FloorToInt(bounds.yMax)), 0), Quaternion.identity);
             b.SetActive(true);
             allBerries.Add(b.GetComponent<Berry>());
         }
+    }
+
+    float RandInRange(int min, int max)
+    {
+        return random.Next(min * 1000, max * 1000) * 0.001f;
     }
 
     private void UpdateAndMoveCreatures()
