@@ -126,7 +126,8 @@ public class Prey : MonoBehaviour, ICreature
         else if(other.gameObject.CompareTag("Berry"))
         {
             other.gameObject.transform.position = new Vector3(0, 1000, 0);
-            berriesEaten++;
+            health++;
+            //berriesEaten++;
         }
     }
 }

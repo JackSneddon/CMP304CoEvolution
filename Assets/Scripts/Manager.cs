@@ -87,7 +87,7 @@ public class Manager : MonoBehaviour
                 preyHealthAvg /= preyPopulationSize;
 
                 Debug.Log("Generation " + generation + " avg prey eaten: " + huntersGoalAvg);
-                Debug.Log("Generation " + generation + " avg berries eaten: " + preyGoalAvg);
+                //Debug.Log("Generation " + generation + " avg berries eaten: " + preyGoalAvg);
                 Debug.Log("Generation " + generation + " avg prey health: " + preyHealthAvg);
 
                 generation++;
