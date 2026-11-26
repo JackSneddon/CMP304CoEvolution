@@ -10,7 +10,7 @@ public class Prey : MonoBehaviour, ICreature
     // tracking
     public int berriesEaten = 0;
     public int health = 10;
-    public bool isDead { get { return health > 0; } }
+    public bool isDead { get { return health <= 0; } }
 
     // visuals
     public Sprite alive;
@@ -103,16 +103,25 @@ public class Prey : MonoBehaviour, ICreature
         }
 
 
-        transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Atan2(dir.x, dir.y)));
+        transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Rad2Deg * Mathf.Atan2(dir.x, dir.y)));
+        var pos = transform.position;
         transform.position += dir;
+
+        // nmo leaving the arena
+        if (!Manager.bounds.Contains(new Vector2(pos.x, pos.y)))
+        {
+            transform.position = pos;
+        }
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        if (isDead) return;
+
         if(other.gameObject.CompareTag("Hunter"))
         {
-            health -= 10;
-            GetComponent<SpriteRenderer>().sprite = dead;
+            health = 0;
+            if(isDead) GetComponent<SpriteRenderer>().sprite = dead;
         }
         else if(other.gameObject.CompareTag("Berry"))
         {

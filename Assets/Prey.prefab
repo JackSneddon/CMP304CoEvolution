@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -111,6 +111,7 @@ MonoBehaviour:
   health: 10
   alive: {fileID: 1233487670726567153, guid: 5d2e7b4d0a0024c4095401e68b6fe452, type: 3}
   dead: {fileID: -7649988536462301368, guid: 86ee0f58d0f6024458c6bfcff3e93b1d, type: 3}
+  lastPos: {x: 0, y: 0, z: 0}
 --- !u!50 &2105312778724214543
 Rigidbody2D:
   serializedVersion: 5

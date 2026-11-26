@@ -34,7 +34,7 @@ public class Chromosome
 
     public static Distance ToDist(float d)
     {
-        return (Distance)Mathf.Clamp(Mathf.FloorToInt((d/400f) * 3f),0,3);
+        return (Distance)Mathf.Clamp(Mathf.FloorToInt((d/Mathf.Pow(Mathf.Max(Manager.bounds.xMax, Manager.bounds.yMax),2)) * 3f),0,3);
     }
 
     public Chromosome Clone()

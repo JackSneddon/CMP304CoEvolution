@@ -58,6 +58,8 @@ public class DNA
 
     public DNA Clone()
     {
-        return (DNA)this.MemberwiseClone();
+        DNA c = (DNA)this.MemberwiseClone();
+        c.genes = (ICreature.MoveAction[])genes.Clone();
+        return c;
     }
 }

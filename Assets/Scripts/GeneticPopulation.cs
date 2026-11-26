@@ -17,7 +17,7 @@ public class GeneticPopulation
 
     public GeneticPopulation(int populationSize, System.Random random, Func<int, float> fitFun, float mutationRate)
     {
-        generation = 1;
+        generation = 0;
         this.mutationRate = mutationRate;
         population = new List<DNA>();
         this.random = random;
@@ -36,7 +36,8 @@ public class GeneticPopulation
     /// </summary>
     public void NewGeneration()
     {
-        if (population.Count <= 0) return;
+        generation++;
+        if (population.Count <= 0 || generation == 1) return;
 
         CalculateFitness();
 
@@ -55,7 +56,6 @@ public class GeneticPopulation
         }
 
         population = newPop;
-        generation++;
     }
 
     /// <summary>
@@ -64,12 +64,14 @@ public class GeneticPopulation
     public void CalculateFitness()
     {
         DNA best = population[0];
+        best.CalculateFitness(0);
 
         for(int i = 0; i < population.Count; i++)
         {
             if(population[i].CalculateFitness(i) > best.fitness)
             {
                 best = population[i];
+                best.CalculateFitness(i);
             }
         }
 

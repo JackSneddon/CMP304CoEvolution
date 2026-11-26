@@ -22,6 +22,7 @@ public class Manager : MonoBehaviour
     [Header("Util")]
     public float timescale;
 
+    public static Rect bounds;
 
     private float timeLeft = 0;
     private GeneticPopulation hunters;
@@ -43,6 +44,7 @@ public class Manager : MonoBehaviour
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
         prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);
 
+        bounds = GetComponent<RectTransform>().rect;
 
         timeLeft = timePerGeneration;
         CreatePreyGeneration();
@@ -109,9 +111,14 @@ public class Manager : MonoBehaviour
 
     private void SpawnNewBerries()
     {
+        for(int i =0; i <allBerries.Count; i++)
+        {
+            Destroy(allBerries[i].gameObject);
+        }
+        allBerries.Clear();
         for(int i = 0; i < preyPopulationSize * 2; i++)
         {
-            GameObject b = Instantiate(berryPrefab, new Vector3(random.Next(-10, 10), random.Next(-5, 5), 0), Quaternion.identity);
+            GameObject b = Instantiate(berryPrefab, new Vector3(random.Next(Mathf.FloorToInt(bounds.xMin), Mathf.FloorToInt(bounds.xMax)), random.Next(Mathf.FloorToInt(bounds.yMin), Mathf.FloorToInt(bounds.yMax)), 0), Quaternion.identity);
             b.SetActive(true);
             allBerries.Add(b.GetComponent<Berry>());
         }
@@ -184,6 +191,8 @@ public class Manager : MonoBehaviour
         closestD = float.PositiveInfinity;
         foreach(Prey prey in allPrey)
         {
+            if (prey.isDead) continue;
+
             var d = Vector3.SqrMagnitude(prey.lastPos - p);
             if (d < closestD)
             {
@@ -226,7 +235,7 @@ public class Manager : MonoBehaviour
 
         for(int i=0; i<preyPopulationSize; i++)
         {
-            GameObject g = Instantiate(preyPrefab, preySpawnpoint.position, Quaternion.identity);
+            GameObject g = Instantiate(preyPrefab, preySpawnpoint.position + new Vector3(random.Next(3), random.Next(3),0), Quaternion.identity);
             Prey p = g.GetComponent<Prey>();
             p.Init(Chromosome.DNALength());
             p.SetDNA(prey.population[i]);
@@ -247,7 +256,7 @@ public class Manager : MonoBehaviour
 
         for (int i = 0; i < hunterPopulationSize; i++)
         {
-            GameObject g = Instantiate(hunterPrefab, hunterSpawnpoint.position, Quaternion.identity);
+            GameObject g = Instantiate(hunterPrefab, hunterSpawnpoint.position + new Vector3(random.Next(3), random.Next(3), 0), Quaternion.identity);
             Hunter h = g.GetComponent<Hunter>();
             h.Init(Chromosome.DNALength());
             h.SetDNA(hunters.population[i]);
@@ -264,10 +273,10 @@ public class Manager : MonoBehaviour
 
     public float HunterFitness(int idx)
     {
-        return 0f;
+        return (float)allHunters[idx].preyEaten / (float)preyPopulationSize;
     }
     public float PreyFitness(int idx)
     {
-        return 0f;
+        return allPrey[idx].berriesEaten + allPrey[idx].health;
     }
 }
