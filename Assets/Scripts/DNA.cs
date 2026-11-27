@@ -165,7 +165,7 @@ public class DNA
         {
             for(int i =0; i < genes.Count; i++)
             {
-                genes[i] = (ICreature.MoveAction)random.Next(Enum.GetNames(typeof(ICreature.MoveAction)).Length);
+                genes[i] = (ICreature.MoveAction)(random.Next(Enum.GetNames(typeof(ICreature.MoveAction)).Length-1)+1);
             }
         }
     }
