@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using static SwapableFunctions;
 
 public class Manager : MonoBehaviour
 {
@@ -13,8 +14,8 @@ public class Manager : MonoBehaviour
     public int preyPopulationSize;
 
     [Header("Functions")]
-    [SerializeField] SwapableFunctions.PreyFitFuncs preyFitFunc;
-    [SerializeField] SwapableFunctions.HunterFitFuncs hunterFitFunc;
+    [SerializeField] SwapableFunctions.FitnessHeuristics preyFitFunc;
+    [SerializeField] SwapableFunctions.FitnessHeuristics hunterFitFunc;
     [SerializeField] CrossoverFunctions.CrossoverMethod crossoverMethod;
 
 
@@ -43,11 +44,9 @@ public class Manager : MonoBehaviour
     private bool simulating;
 
     private System.Random random;
-    private SwapableFunctions funcs = new SwapableFunctions();
 
     public void Awake()
     {
-        funcs.man = this;
         CrossoverFunctions.method = crossoverMethod;
 
         Time.timeScale = timescale;
@@ -300,10 +299,20 @@ public class Manager : MonoBehaviour
 
     public float HunterFitness(int idx)
     {
-        return funcs.hFits[hunterFitFunc](idx);
+        return SwapableFunctions.funcs[hunterFitFunc](
+            allHunters[idx].health,
+            allHunters[idx].damage,
+            allHunters[idx].distanceTravelled,
+            allHunters[idx].preyEaten
+            );
     }
     public float PreyFitness(int idx)
     {
-        return funcs.pFits[preyFitFunc](idx);
+        return SwapableFunctions.funcs[hunterFitFunc](
+            allPrey[idx].health,
+            allPrey[idx].damage,
+            allPrey[idx].distanceTravelled,
+            allPrey[idx].berriesEaten
+            );
     }
 }

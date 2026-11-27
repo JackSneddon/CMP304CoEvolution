@@ -9,8 +9,11 @@ public class Hunter : MonoBehaviour, ICreature
     private float speed = 1f;
 
     // tracking
-    public int preyEaten = 0;
+    public float preyEaten = 0;
+    public float health = 10;
+    public float damage = 0;
     public float distanceTravelled = 1;
+    public bool isDead { get { return health <= 0; } }
 
 
     // actions
@@ -19,6 +22,7 @@ public class Hunter : MonoBehaviour, ICreature
     private int stateSize;
 
     ICreature.MoveAction action;
+    ICreature.MoveAction prevAction;
 
     private GameState state = new GameState();
 
@@ -43,6 +47,7 @@ public class Hunter : MonoBehaviour, ICreature
     public void Init(int stateSize)
     {
         preyEaten = 0;
+        health = 10;
 
         this.stateSize = stateSize;
     }
@@ -79,7 +84,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        if (action == ICreature.MoveAction.None) return;
+        if (isDead || action == ICreature.MoveAction.None) return;
         var dir = new Vector3(0, 0, 0);
         switch (action)
         {
@@ -108,20 +113,29 @@ public class Hunter : MonoBehaviour, ICreature
             transform.position = pos;
         }
 
-        distanceTravelled += Vector3.Magnitude(dir);
+        // don't reward oscilation
+        if (action != ICreature.Opposite(prevAction))
+        {
+            distanceTravelled += Vector3.Magnitude(dir);
+        }
+        prevAction = action;
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        if (isDead) return;
+
         if (other.gameObject.CompareTag("Prey"))
         {
             if (other.gameObject.GetComponent<Prey>().isDead) return;
             preyEaten++;
+            health++;
+            if (isDead) GetComponent<SpriteRenderer>().color = Color.red;
         }
         else if (other.gameObject.CompareTag("Berry"))
         {
-            preyEaten--;
-            //berriesEaten++;
+            health--;
+            damage++;
         }
     }
 }

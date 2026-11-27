@@ -45,7 +45,7 @@ public class GeneticPopulation
         
         for(int i=0; i< population.Count; i++)
         {
-            DNA p1 = ChooseParent();
+            DNA p1 = bestGenes.Clone();
             DNA p2 = ChooseParent();
 
             DNA child = p1.Crossover(p2);

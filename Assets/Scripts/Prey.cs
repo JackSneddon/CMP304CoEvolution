@@ -8,9 +8,9 @@ public class Prey : MonoBehaviour, ICreature
     private float speed = 1f;
 
     // tracking
-    public int berriesEaten = 0;
-    public int health = 3;
-    public int damage = 0;
+    public float berriesEaten = 0;
+    public float health = 3;
+    public float damage = 0;
     public float distanceTravelled = 1;
     public bool isDead { get { return health <= 0; } }
 
@@ -24,6 +24,7 @@ public class Prey : MonoBehaviour, ICreature
     private int stateSize;
 
     ICreature.MoveAction action;
+    ICreature.MoveAction prevAction;
 
     private GameState state = new GameState();
 
@@ -85,7 +86,7 @@ public class Prey : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        if (health <= 0 || action == ICreature.MoveAction.None) return;
+        if (isDead || action == ICreature.MoveAction.None) return;
 
         var dir = new Vector3(0,0,0);
         switch(action)
@@ -115,7 +116,12 @@ public class Prey : MonoBehaviour, ICreature
             transform.position = pos;
         }
 
-        distanceTravelled += Vector3.Magnitude(dir);
+        // don't reward oscilation
+        if (action != ICreature.Opposite(prevAction))
+        {
+            distanceTravelled += Vector3.Magnitude(dir);
+        }
+        prevAction = action;
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -132,7 +138,7 @@ public class Prey : MonoBehaviour, ICreature
         {
             other.gameObject.transform.position = new Vector3(0, 1000, 0);
             health++;
-            //berriesEaten++;
+            berriesEaten++;
         }
     }
 }
