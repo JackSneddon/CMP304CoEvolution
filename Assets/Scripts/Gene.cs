@@ -10,19 +10,22 @@ public class Chromosome
 
     public Direction NearestEnemyDir;
     public Direction NearestFriendDir;
+    public Direction NearestBerryDir;
 
     public Distance NearestEnemyDist;
     public Distance NearestFriendDist;
+    public Distance NearestBerryDist;
 
 
     public static int DNALength()
     {
-        return Enum.GetNames(typeof(Direction)).Length * Enum.GetNames(typeof(Distance)).Length * Enum.GetNames(typeof(Direction)).Length * Enum.GetNames(typeof(Distance)).Length;
+        return Enum.GetNames(typeof(Direction)).Length * Enum.GetNames(typeof(Distance)).Length * Enum.GetNames(typeof(Direction)).Length * Enum.GetNames(typeof(Distance)).Length * Enum.GetNames(typeof(Direction)).Length * Enum.GetNames(typeof(Distance)).Length;
     }
 
     public static int ToID(Chromosome c)
     {
-        return (((int)c.NearestEnemyDir * 8 + (int)c.NearestFriendDir) * 4 + (int)c.NearestEnemyDist) * 4 + (int)c.NearestFriendDist;
+        // using mixed radix
+        return (int)c.NearestEnemyDir * 4096 + (int)c.NearestFriendDir * 512 + (int)c.NearestBerryDir * 64 + (int)c.NearestEnemyDist * 16 + (int)c.NearestFriendDist * 4 + (int)c.NearestBerryDist;
     }
 
     public static Direction ToDir(Vector3 d)

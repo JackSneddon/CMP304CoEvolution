@@ -11,7 +11,7 @@ public class Prey : MonoBehaviour, ICreature
     public int berriesEaten = 0;
     public int health = 3;
     public int damage = 0;
-    public float distanceTravelled = 0;
+    public float distanceTravelled = 1;
     public bool isDead { get { return health <= 0; } }
 
     // visuals

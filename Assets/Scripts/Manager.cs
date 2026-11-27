@@ -147,12 +147,17 @@ public class Manager : MonoBehaviour
         {
             Berry closestBerry = FindClosestBerry(p.lastPos, out float berryDist);
             Hunter closestHunter = FindClosestHunter(p.lastPos, out float hunterDist, null);
+            Prey closestPrey = FindClosestPrey(p.lastPos, out float preyDist, p);
 
             Chromosome state = new Chromosome();
             state.NearestEnemyDir = Chromosome.ToDir(closestHunter.lastPos - p.lastPos);
-            state.NearestFriendDir = Chromosome.ToDir(closestBerry.lastPos - p.lastPos);
+            state.NearestFriendDir = Chromosome.ToDir(closestPrey.lastPos - p.lastPos);
+            state.NearestBerryDir = Chromosome.ToDir(closestBerry.lastPos - p.lastPos);
+
             state.NearestEnemyDist = Chromosome.ToDist(hunterDist);
-            state.NearestFriendDist = Chromosome.ToDist(berryDist);
+            state.NearestFriendDist = Chromosome.ToDist(preyDist);
+            state.NearestBerryDist = Chromosome.ToDist(berryDist);
+
 
             p.SetGameState(new GameState(state));
             p.SelectAction();
@@ -161,14 +166,19 @@ public class Manager : MonoBehaviour
 
         Parallel.ForEach(allHunters, h =>
         {
-            Prey closestPrey = FindClosestPrey(h.lastPos, out float preyDist);
+            Prey closestPrey = FindClosestPrey(h.lastPos, out float preyDist, null);
             Hunter closestHunter = FindClosestHunter(h.lastPos, out float hunterDist, h);
+            Berry closestBerry = FindClosestBerry(h.lastPos, out float berryDist);
+
 
             Chromosome state = new Chromosome();
             state.NearestEnemyDir = Chromosome.ToDir(closestPrey.lastPos - h.lastPos);
             state.NearestFriendDir = Chromosome.ToDir(closestHunter.lastPos - h.lastPos);
+            state.NearestBerryDir = Chromosome.ToDir(closestBerry.lastPos - h.lastPos);
+
             state.NearestEnemyDist = Chromosome.ToDist(preyDist);
             state.NearestFriendDist = Chromosome.ToDist(hunterDist);
+            state.NearestBerryDist = Chromosome.ToDist(berryDist);
 
             h.SetGameState(new GameState(state));
             h.SelectAction();
@@ -202,13 +212,13 @@ public class Manager : MonoBehaviour
         return closestB;
     }
 
-    private Prey FindClosestPrey(Vector3 p, out float closestD)
+    private Prey FindClosestPrey(Vector3 p, out float closestD, in Prey caller)
     {
         Prey closestP = null;
         closestD = float.PositiveInfinity;
         foreach(Prey prey in allPrey)
         {
-            if (prey.isDead) continue;
+            if (prey.isDead || prey == caller) continue;
 
             var d = Vector3.SqrMagnitude(prey.lastPos - p);
             if (d < closestD)

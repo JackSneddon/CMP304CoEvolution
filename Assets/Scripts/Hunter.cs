@@ -10,7 +10,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     // tracking
     public int preyEaten = 0;
-    public float distanceTravelled = 0;
+    public float distanceTravelled = 1;
 
 
     // actions
@@ -117,6 +117,11 @@ public class Hunter : MonoBehaviour, ICreature
         {
             if (other.gameObject.GetComponent<Prey>().isDead) return;
             preyEaten++;
+        }
+        else if (other.gameObject.CompareTag("Berry"))
+        {
+            preyEaten--;
+            //berriesEaten++;
         }
     }
 }
