@@ -110,7 +110,7 @@ public class Hunter : MonoBehaviour, ICreature
         // nmo leaving the arena
         if(!Manager.bounds.Contains(new Vector2(pos.x,pos.y)))
         {
-            transform.position = pos;
+            transform.position -= dir * 1.5f;
         }
 
         // don't reward oscilation

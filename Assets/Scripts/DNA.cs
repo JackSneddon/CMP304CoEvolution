@@ -139,7 +139,7 @@ public class CrossoverFunctions
             var child = a.Clone();
             for(int i =0; i < child.genes.Count;i++)
             {
-                child.genes[i] = (ICreature.MoveAction)Mathf.FloorToInt(0.65f * ((int)a.genes[i] -  (int)b.genes[i]) + (int)b.genes[i]);
+                child.genes[i] = (ICreature.MoveAction)Mathf.FloorToInt(a.fitRank *  ((int)a.genes[i] -  (int)b.genes[i]) + (int)b.genes[i]);
             }
             return child;
         } },
@@ -151,6 +151,7 @@ public class DNA
 {
     public List<ICreature.MoveAction> genes;
     public float fitness;
+    public float fitRank;
 
     public Func<int, float> calcFitness;
     public System.Random random;

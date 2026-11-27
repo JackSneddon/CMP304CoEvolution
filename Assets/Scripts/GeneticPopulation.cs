@@ -79,6 +79,11 @@ public class GeneticPopulation
         bestGenes = best.Clone();
 
         population = population.OrderBy(ch => ch.fitness).ToList();
+        float invPop = 1f / (float)population.Count;
+        for (int i = 0; i < population.Count; i++)
+        {
+            population[i].fitRank = 1f - (i * invPop);
+        }
     }
 
     /// <summary>
