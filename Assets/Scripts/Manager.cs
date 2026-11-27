@@ -12,6 +12,12 @@ public class Manager : MonoBehaviour
     public int hunterPopulationSize;
     public int preyPopulationSize;
 
+    [Header("Functions")]
+    [SerializeField] SwapableFunctions.PreyFitFuncs preyFitFunc;
+    [SerializeField] SwapableFunctions.HunterFitFuncs hunterFitFunc;
+    [SerializeField] CrossoverFunctions.CrossoverMethod crossoverMethod;
+
+
     [Header("Environment Config")]
     public Transform hunterSpawnpoint;
     public Transform preySpawnpoint;
@@ -21,23 +27,29 @@ public class Manager : MonoBehaviour
 
     [Header("Util")]
     public float timescale;
-
     public static Rect bounds;
+
+    [Header("Creatures")]
+    public List<Hunter> allHunters = new List<Hunter>();
+    public List<Prey> allPrey = new List<Prey>();
+    public List<Berry> allBerries = new List<Berry>();
 
     private float timeLeft = 0;
     private GeneticPopulation hunters;
     private GeneticPopulation prey;
-    private List<Hunter> allHunters = new List<Hunter>();
-    private List<Prey> allPrey = new List<Prey>();
-    private List<Berry> allBerries = new List<Berry>();
+
 
     private int generation = 0;
     private bool simulating;
 
     private System.Random random;
+    private SwapableFunctions funcs = new SwapableFunctions();
 
     public void Awake()
     {
+        funcs.man = this;
+        CrossoverFunctions.method = crossoverMethod;
+
         Time.timeScale = timescale;
         random = new System.Random();
 
@@ -278,10 +290,10 @@ public class Manager : MonoBehaviour
 
     public float HunterFitness(int idx)
     {
-        return (float)allHunters[idx].preyEaten / (float)preyPopulationSize;
+        return funcs.hFits[hunterFitFunc](idx);
     }
     public float PreyFitness(int idx)
     {
-        return allPrey[idx].berriesEaten + allPrey[idx].health;
+        return funcs.pFits[preyFitFunc](idx);
     }
 }

@@ -9,7 +9,9 @@ public class Prey : MonoBehaviour, ICreature
 
     // tracking
     public int berriesEaten = 0;
-    public int health = 10;
+    public int health = 3;
+    public int damage = 0;
+    public float distanceTravelled = 0;
     public bool isDead { get { return health <= 0; } }
 
     // visuals
@@ -52,9 +54,9 @@ public class Prey : MonoBehaviour, ICreature
     }
     public void SetDNA(DNA dna)
     {
-        if(dna.genes.Length != stateSize)
+        if(dna.genes.Count != stateSize)
         {
-            Debug.LogError("ERROR: provided dna is the wrong size. expected: " + stateSize + ", got: " + dna.genes.Length);
+            Debug.LogError("ERROR: provided dna is the wrong size. expected: " + stateSize + ", got: " + dna.genes.Count);
             return;
         }
 
@@ -83,7 +85,7 @@ public class Prey : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        if (health <= 0) return;
+        if (health <= 0 || action == ICreature.MoveAction.None) return;
 
         var dir = new Vector3(0,0,0);
         switch(action)
@@ -112,6 +114,8 @@ public class Prey : MonoBehaviour, ICreature
         {
             transform.position = pos;
         }
+
+        distanceTravelled += Vector3.Magnitude(dir);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -120,7 +124,8 @@ public class Prey : MonoBehaviour, ICreature
 
         if(other.gameObject.CompareTag("Hunter"))
         {
-            health = 0;
+            health--;
+            damage++;
             if(isDead) GetComponent<SpriteRenderer>().sprite = dead;
         }
         else if(other.gameObject.CompareTag("Berry"))

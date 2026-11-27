@@ -10,6 +10,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     // tracking
     public int preyEaten = 0;
+    public float distanceTravelled = 0;
 
 
     // actions
@@ -47,9 +48,9 @@ public class Hunter : MonoBehaviour, ICreature
     }
     public void SetDNA(DNA dna)
     {
-        if (dna.genes.Length != stateSize)
+        if (dna.genes.Count != stateSize)
         {
-            Debug.LogError("ERROR: provided dna is the wrong size. expected: " + stateSize + ", got: " + dna.genes.Length);
+            Debug.LogError("ERROR: provided dna is the wrong size. expected: " + stateSize + ", got: " + dna.genes.Count);
             return;
         }
 
@@ -78,6 +79,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
+        if (action == ICreature.MoveAction.None) return;
         var dir = new Vector3(0, 0, 0);
         switch (action)
         {
@@ -105,6 +107,8 @@ public class Hunter : MonoBehaviour, ICreature
         {
             transform.position = pos;
         }
+
+        distanceTravelled += Vector3.Magnitude(dir);
     }
 
     void OnTriggerEnter2D(Collider2D other)
