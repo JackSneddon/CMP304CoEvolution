@@ -1451,8 +1451,8 @@ MonoBehaviour:
   mutationRate: 0.01
   hunterPopulationSize: 150
   preyPopulationSize: 150
-  preyFitFunc: 1
-  hunterFitFunc: 1
+  preyFitFunc: 9
+  hunterFitFunc: 3
   crossoverMethod: 4
   hunterSpawnpoint: {fileID: 924404516}
   preySpawnpoint: {fileID: 815347835}

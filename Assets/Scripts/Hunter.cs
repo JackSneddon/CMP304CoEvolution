@@ -130,12 +130,12 @@ public class Hunter : MonoBehaviour, ICreature
             if (other.gameObject.GetComponent<Prey>().isDead) return;
             preyEaten++;
             health++;
-            if (isDead) GetComponent<SpriteRenderer>().color = Color.red;
         }
         else if (other.gameObject.CompareTag("Berry"))
         {
             health--;
             damage++;
+            if (isDead) GetComponent<SpriteRenderer>().color = Color.red;
         }
     }
 }
