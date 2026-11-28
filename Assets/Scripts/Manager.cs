@@ -38,7 +38,7 @@ public class Manager : MonoBehaviour
     private float timeLeft = 0;
     private GeneticPopulation hunters;
     private GeneticPopulation prey;
-
+    public static float dt;
 
     private int generation = 0;
     private bool simulating;
@@ -48,6 +48,13 @@ public class Manager : MonoBehaviour
     public void Awake()
     {
         CrossoverFunctions.method = crossoverMethod;
+        float scale = timePerGeneration / 30f;
+        Chromosome.distSpeeds = new float[3]
+        {
+            scale*1.5f,
+            scale*9f,
+            scale*15f,
+        };
 
         Time.timeScale = timescale;
         random = new System.Random();
@@ -69,6 +76,9 @@ public class Manager : MonoBehaviour
     {
         if(simulating)
         {
+            Time.timeScale = timescale;
+            dt = Time.deltaTime;
+
             if (timeLeft > 0) // keep runnign current sim
             {
                 timeLeft -= Time.deltaTime;
@@ -77,7 +87,14 @@ public class Manager : MonoBehaviour
             }
             else // sim over, new generation time
             {
-
+                // update time distance scale incase user changed round tiome
+                float scale = timePerGeneration / 60f;
+                Chromosome.distSpeeds = new float[3]
+                {
+                    scale,
+                    scale * 6f,
+                    scale * 12f,
+                };
 
                 float preyGoalAvg = 0f;
                 float preyHealthAvg = 0f;
@@ -153,9 +170,9 @@ public class Manager : MonoBehaviour
             state.NearestFriendDir = Chromosome.ToDir(closestPrey.lastPos - p.lastPos);
             state.NearestBerryDir = Chromosome.ToDir(closestBerry.lastPos - p.lastPos);
 
-            state.NearestEnemyDist = Chromosome.ToDist(hunterDist);
-            state.NearestFriendDist = Chromosome.ToDist(preyDist);
-            state.NearestBerryDist = Chromosome.ToDist(berryDist);
+            state.NearestEnemyDist = Chromosome.ToDist(hunterDist, Hunter.speed + Prey.speed);
+            state.NearestFriendDist = Chromosome.ToDist(preyDist, Prey.speed);
+            state.NearestBerryDist = Chromosome.ToDist(berryDist, Prey.speed);
 
 
             p.SetGameState(new GameState(state));
@@ -175,9 +192,9 @@ public class Manager : MonoBehaviour
             state.NearestFriendDir = Chromosome.ToDir(closestHunter.lastPos - h.lastPos);
             state.NearestBerryDir = Chromosome.ToDir(closestBerry.lastPos - h.lastPos);
 
-            state.NearestEnemyDist = Chromosome.ToDist(preyDist);
-            state.NearestFriendDist = Chromosome.ToDist(hunterDist);
-            state.NearestBerryDist = Chromosome.ToDist(berryDist);
+            state.NearestEnemyDist = Chromosome.ToDist(preyDist, Hunter.speed + Prey.speed);
+            state.NearestFriendDist = Chromosome.ToDist(hunterDist, Hunter.speed);
+            state.NearestBerryDist = Chromosome.ToDist(berryDist, Hunter.speed);
 
             h.SetGameState(new GameState(state));
             h.SelectAction();

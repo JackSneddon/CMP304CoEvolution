@@ -45,8 +45,8 @@ public class GeneticPopulation
         
         for(int i=0; i< population.Count; i++)
         {
-            DNA p1 = bestGenes.Clone();
-            DNA p2 = ChooseParent();
+            DNA p1 = ChooseParent(.75f);
+            DNA p2 = ChooseParent(.5f);
 
             DNA child = p1.Crossover(p2);
 
@@ -90,9 +90,10 @@ public class GeneticPopulation
     /// Find the DNA of a parent to be used in reproduction using some heuristic
     /// </summary>
     /// <returns>Parent DNA</returns>
-    public DNA ChooseParent()
+    public DNA ChooseParent(float bestXpercent)
     {
-        int randomIndex = random.Next(population.Count / 2);
-        return population[randomIndex + (population.Count / 2)];
+        int frac = Mathf.FloorToInt(population.Count * bestXpercent);
+        int randomIndex = random.Next(frac);
+        return population[randomIndex + (population.Count-frac)];
     }
 }

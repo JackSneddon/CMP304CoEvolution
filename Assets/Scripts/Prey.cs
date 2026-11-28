@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Prey : MonoBehaviour, ICreature
 {
-    private float speed = 1f;
+    public static float speed = 1f;
 
     // tracking
     public float berriesEaten = 0;
@@ -108,18 +108,18 @@ public class Prey : MonoBehaviour, ICreature
 
         transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Rad2Deg * Mathf.Atan2(dir.x, dir.y)));
         var pos = transform.position;
-        transform.position += dir;
+        pos += dir;
 
         // nmo leaving the arena
-        if (!Manager.bounds.Contains(new Vector2(pos.x, pos.y)))
+        if (Manager.bounds.Contains(new Vector2(pos.x, pos.y)))
         {
-            transform.position -= dir * 1.5f;
-        }
+            transform.position += dir;
 
-        // don't reward oscilation
-        if (action != ICreature.Opposite(prevAction))
-        {
-            distanceTravelled += Vector3.Magnitude(dir);
+            // don't reward oscilation
+            if (action != ICreature.Opposite(prevAction))
+            {
+                distanceTravelled += Vector3.Magnitude(dir);
+            }
         }
         prevAction = action;
     }
@@ -140,5 +140,27 @@ public class Prey : MonoBehaviour, ICreature
             health++;
             berriesEaten++;
         }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(transform.position, Chromosome.FromDir(state.state.NearestEnemyDir) * Chromosome.FromDist(state.state.NearestEnemyDist, Hunter.speed + Prey.speed));
+        var minDist = Chromosome.FromDir(state.state.NearestEnemyDir) * Chromosome.FromDist((Chromosome.Distance)Mathf.Max((int)state.state.NearestEnemyDist - 1,0), Hunter.speed + Prey.speed);
+        Gizmos.DrawWireSphere(transform.position + new Vector3(minDist.x, minDist.y, 0), .025f);
+
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawRay(transform.position, Chromosome.FromDir(state.state.NearestFriendDir) * Chromosome.FromDist(state.state.NearestFriendDist, Prey.speed));
+        minDist = Chromosome.FromDir(state.state.NearestFriendDir) * Chromosome.FromDist((Chromosome.Distance)Mathf.Max((int)state.state.NearestFriendDist - 1, 0), Prey.speed);
+        Gizmos.DrawWireSphere(transform.position + new Vector3(minDist.x, minDist.y, 0), .025f);
+
+
+        Gizmos.color = Color.yellowNice;
+        Gizmos.DrawRay(transform.position, Chromosome.FromDir(state.state.NearestBerryDir) * Chromosome.FromDist(state.state.NearestBerryDist, Prey.speed));
+        minDist = Chromosome.FromDir(state.state.NearestBerryDir) * Chromosome.FromDist((Chromosome.Distance)Mathf.Max((int)state.state.NearestBerryDist - 1, 0), Prey.speed);
+        Gizmos.DrawWireSphere(transform.position + new Vector3(minDist.x, minDist.y, 0), .025f);
+
+
     }
 }

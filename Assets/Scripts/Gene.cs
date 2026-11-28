@@ -16,6 +16,7 @@ public class Chromosome
     public Distance NearestFriendDist;
     public Distance NearestBerryDist;
 
+    public static float[] distSpeeds;
 
     public static int DNALength()
     {
@@ -35,9 +36,23 @@ public class Chromosome
         return (Direction)((int)((n + 22.5f) / 45) % 8);
     }
 
-    public static Distance ToDist(float d)
+    public static Vector2 FromDir(Direction d)
     {
-        return (Distance)Mathf.Clamp(Mathf.FloorToInt((d/Mathf.Pow(Mathf.Max(Manager.bounds.xMax, Manager.bounds.yMax),2)) * 3f),0,3);
+        float rad = (int)d * 45f * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Sin(rad), Mathf.Cos(rad));
+    }
+
+    public static Distance ToDist(float d, float incomingSpeed)
+    {
+        float secs = Mathf.Sqrt(d) /(incomingSpeed * Manager.dt);
+        return secs < distSpeeds[0] ? Distance.Imminent : secs < distSpeeds[1] ? Distance.Near : secs < distSpeeds[2] ? Distance.Medium : Distance.Far;
+    }
+
+    public static float FromDist(Distance d, float assumedSpeed)
+    {
+        if (d == Distance.Far) return assumedSpeed * distSpeeds[2] * 2f * Manager.dt;
+
+        return distSpeeds[(int)d] * assumedSpeed * Manager.dt;
     }
 
     public Chromosome Clone()

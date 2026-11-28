@@ -16,7 +16,8 @@ public class SwapableFunctions
         netEnergyBalance,
         saturatingFood,
         maximin,
-        explorationAdjustedSurvival
+        explorationAdjustedSurvival,
+        huntingMachine
     }
 
     const float EPS = 1e-4f;
@@ -59,7 +60,7 @@ public class SwapableFunctions
         {
         FitnessHeuristics.saturatingFood, (float health, float damage, float distance, float eaten) => {
             // diminishing returns on eating
-            return health * (float)Math.Tanh(eaten / 10f) + distance;
+            return health * (float)Math.Tanh(eaten * 0.1f) + distance;
         } },
         {
         FitnessHeuristics.maximin, (float health, float damage, float distance, float eaten) => {
@@ -69,6 +70,11 @@ public class SwapableFunctions
         {
         FitnessHeuristics.explorationAdjustedSurvival, (float health, float damage, float distance, float eaten) => {
             return ((health + eaten) / (1f + damage)) * (float)Math.Sqrt(distance);
+        } },
+        {
+        FitnessHeuristics.huntingMachine, (float health, float damage, float distance, float eaten) => {
+            // exponential returns on eating
+            return health * (float)Math.Sinh(eaten * 0.1f) + distance;
         } },
     };
 }

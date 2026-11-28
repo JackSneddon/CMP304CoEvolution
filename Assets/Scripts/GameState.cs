@@ -4,7 +4,7 @@ using System;
 
 public class GameState
 {
-    private Chromosome state;
+    public Chromosome state { get; private set; }
     public int stateID;
 
     public GameState(Chromosome state)
