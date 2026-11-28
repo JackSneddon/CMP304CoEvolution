@@ -48,15 +48,8 @@ public class Manager : MonoBehaviour
     public void Awake()
     {
         CrossoverFunctions.method = crossoverMethod;
-        float scale = timePerGeneration / 30f;
-        Chromosome.distSpeeds = new float[3]
-        {
-            scale*1.5f,
-            scale*9f,
-            scale*15f,
-        };
+        MakeTimescales();
 
-        Time.timeScale = timescale;
         random = new System.Random();
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
@@ -72,12 +65,25 @@ public class Manager : MonoBehaviour
         simulating = true;
     }
 
+    private void MakeTimescales()
+    {
+        Time.timeScale = timescale;
+        dt = Time.deltaTime;
+
+        float scale = timePerGeneration / 30f;
+        Chromosome.distSpeeds = new float[3]
+        {
+            scale*1.5f,
+            scale*9f,
+            scale*15f,
+        };
+    }
+
     public void Update()
     {
         if(simulating)
         {
-            Time.timeScale = timescale;
-            dt = Time.deltaTime;
+            MakeTimescales();
 
             if (timeLeft > 0) // keep runnign current sim
             {
@@ -88,13 +94,7 @@ public class Manager : MonoBehaviour
             else // sim over, new generation time
             {
                 // update time distance scale incase user changed round tiome
-                float scale = timePerGeneration / 60f;
-                Chromosome.distSpeeds = new float[3]
-                {
-                    scale,
-                    scale * 6f,
-                    scale * 12f,
-                };
+                MakeTimescales();
 
                 float preyGoalAvg = 0f;
                 float preyHealthAvg = 0f;
@@ -217,6 +217,7 @@ public class Manager : MonoBehaviour
         closestD = float.PositiveInfinity;
         foreach (Berry b in allBerries)
         {
+            if (!b.active) continue;
             var d = Vector3.SqrMagnitude(b.lastPos - p);
             if (d < closestD)
             {
@@ -253,7 +254,7 @@ public class Manager : MonoBehaviour
         closestD = float.PositiveInfinity;
         foreach (Hunter h in allHunters)
         {
-            if (h==caller) continue;
+            if (h.isDead || h==caller) continue;
 
             var d = Vector3.SqrMagnitude(h.lastPos - p);
             if (d < closestD)
@@ -325,7 +326,7 @@ public class Manager : MonoBehaviour
     }
     public float PreyFitness(int idx)
     {
-        return SwapableFunctions.funcs[hunterFitFunc](
+        return SwapableFunctions.funcs[preyFitFunc](
             allPrey[idx].health,
             allPrey[idx].damage,
             allPrey[idx].distanceTravelled,

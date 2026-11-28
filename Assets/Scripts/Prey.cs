@@ -49,7 +49,7 @@ public class Prey : MonoBehaviour, ICreature
     public void Init(int stateSize)
     {
         berriesEaten = 0;
-        health = 10;
+        health = 3;
 
         this.stateSize = stateSize;
     }
@@ -106,7 +106,7 @@ public class Prey : MonoBehaviour, ICreature
         }
 
 
-        transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Rad2Deg * Mathf.Atan2(dir.x, dir.y)));
+        transform.rotation = Quaternion.Euler(new Vector3(0f, 0f, Mathf.Rad2Deg * -Mathf.Atan2(dir.x, dir.y)));
         var pos = transform.position;
         pos += dir;
 
@@ -136,7 +136,8 @@ public class Prey : MonoBehaviour, ICreature
         }
         else if(other.gameObject.CompareTag("Berry"))
         {
-            other.gameObject.transform.position = new Vector3(0, 1000, 0);
+            other.gameObject.SetActive(false);
+            other.gameObject.GetComponent<Berry>().active = false;
             health++;
             berriesEaten++;
         }

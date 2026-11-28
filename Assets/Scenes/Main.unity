@@ -1448,12 +1448,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Manager
   maxGenerations: 1000
   timePerGeneration: 30
-  mutationRate: 0.01
+  mutationRate: 0.15
   hunterPopulationSize: 150
   preyPopulationSize: 150
-  preyFitFunc: 9
-  hunterFitFunc: 10
-  crossoverMethod: 4
+  preyFitFunc: 1
+  hunterFitFunc: 4
+  crossoverMethod: 5
   hunterSpawnpoint: {fileID: 924404516}
   preySpawnpoint: {fileID: 815347835}
   hunterPrefab: {fileID: 4446826689385315825, guid: 755aebcf8dd3c2546bf005829bffe4e7, type: 3}

@@ -44,15 +44,15 @@ public class Chromosome
 
     public static Distance ToDist(float d, float incomingSpeed)
     {
-        float secs = Mathf.Sqrt(d) /(incomingSpeed * Manager.dt);
+        float secs = Mathf.Sqrt(d) /incomingSpeed;
         return secs < distSpeeds[0] ? Distance.Imminent : secs < distSpeeds[1] ? Distance.Near : secs < distSpeeds[2] ? Distance.Medium : Distance.Far;
     }
 
     public static float FromDist(Distance d, float assumedSpeed)
     {
-        if (d == Distance.Far) return assumedSpeed * distSpeeds[2] * 2f * Manager.dt;
+        if (d == Distance.Far) return assumedSpeed * distSpeeds[2] * 2f;
 
-        return distSpeeds[(int)d] * assumedSpeed * Manager.dt;
+        return distSpeeds[(int)d] * assumedSpeed;
     }
 
     public Chromosome Clone()

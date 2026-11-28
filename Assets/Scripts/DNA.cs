@@ -58,7 +58,7 @@ public class CrossoverFunctions
             }
             if(leftOver > 0)
             {
-                int idx = Mathf.Clamp(rangePerCross * (crossOvers-1),0,a.genes.Count);
+                int idx = Mathf.Clamp(rangePerCross * crossOvers,0,a.genes.Count);
                 child.genes.InsertRange(idx, b.genes.GetRange(idx, leftOver));
             }
 
@@ -76,50 +76,27 @@ public class CrossoverFunctions
 
             return child;
         } },
-        {CrossoverMethod.ShuffleCrossover, (DNA _a, DNA _b) => { 
-            // MAKES COPIES OF AN AND B FIRST
-            var a = _a.Clone();
-            var b = _b.Clone();
+        {CrossoverMethod.ShuffleCrossover, (DNA a, DNA b) => {
+            int n = a.genes.Count;
 
-            int[] aOGtoShufle = new int[a.genes.Count];
-            int[] bOGtoShufle = new int[b.genes.Count];
-            
-
-            // shuffle genes
-            for(int i = 0; i < a.genes.Count; i++)
+            // one permutation shared by both parents
+            int[] perm = new int[n];
+            for (int i = 0; i < n; i++) perm[i] = i;
+            for (int i = n - 1; i > 0; i--)
             {
-                int ri = random.Next(0, a.genes.Count);
-                var t= a.genes[i];
-                a.genes[i] = a.genes[ri];
-                a.genes[ri] = t;
-
-                aOGtoShufle[i] = ri;
-                aOGtoShufle[ri] = i;
-
-                ri = random.Next(0, a.genes.Count);
-                t= b.genes[i];
-                b.genes[i] = b.genes[ri];
-                b.genes[ri] = t;
-
-                bOGtoShufle[i] = ri;
-                bOGtoShufle[ri] = i;
+                int j = random.Next(i + 1);
+                int t = perm[i];
+                perm[i] = perm[j];
+                perm[j] = t;
             }
 
-            // single crossover the child of shuffling
             var child = a.Clone();
-            child.genes.Clear();
-            int c = random.Next(a.genes.Count);
-            child.genes.InsertRange(0, a.genes.GetRange(0, c));
-            child.genes.InsertRange(c, b.genes.GetRange(c, a.genes.Count-c));
+            int c = random.Next(n); // crossover point in shuffled order
 
-            // de shufful
-            for(int i=0; i < c; i++)
+            for (int i = 0; i < n; i++)
             {
-                child.genes[i] = a.genes[aOGtoShufle[i]];
-            }
-            for(int i=c; i < child.genes.Count; i++)
-            {
-                child.genes[i] = b.genes[bOGtoShufle[i]];
+                int src = perm[i];
+                child.genes[src] = (i < c) ? a.genes[src] : b.genes[src];
             }
 
             return child;

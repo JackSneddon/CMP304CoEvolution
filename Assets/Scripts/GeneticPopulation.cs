@@ -82,7 +82,7 @@ public class GeneticPopulation
         float invPop = 1f / (float)population.Count;
         for (int i = 0; i < population.Count; i++)
         {
-            population[i].fitRank = 1f - (i * invPop);
+            population[i].fitRank = i * invPop;
         }
     }
 
