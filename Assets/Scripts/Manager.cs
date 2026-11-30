@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Unity.Mathematics;
 using UnityEngine;
@@ -56,6 +57,8 @@ public class Manager : MonoBehaviour
 
     private System.Random random;
 
+    const string path = "./LoggedMetrics.csv";
+
     public void Awake()
     {
         CrossoverFunctions.method = crossoverMethod;
@@ -78,6 +81,34 @@ public class Manager : MonoBehaviour
         SpawnNewBerries();
 
         simulating = true;
+
+        // write csv headings
+        StreamWriter writer = new StreamWriter(path);
+        writer.WriteLine("generation," +
+            "median prey fitness," +
+            "mean prey fitness," +
+            "max prey fitness," +
+            "min prey fitness," +
+            "prey fitness standard deviation," +
+            "prey survival rate," +
+            "mean berries eaten," +
+            "median berries eaten," +
+            "mean distance prey travelled," +
+            "median distance prey travelled," +
+            "prey population diversity,"
+            +
+            "median hunter fitness," +
+            "mean hunter fitness," +
+            "max hunter fitness," +
+            "min hunter fitness," +
+            "hunter fitness standard deviation," +
+            "hunter survival rate," +
+            "mean prey eaten," +
+            "median prey eaten," +
+            "mean distance hunter travelled," +
+            "median distance hunter travelled," +
+            "hunter population diversity"
+            );
     }
 
     private void MakeTimescales()
@@ -138,8 +169,8 @@ public class Manager : MonoBehaviour
     private void LogMetrics()
     {
         // per gen
-        float2 avgFitP = 0f; // median
-        float2 avgFitH = 0f; // median
+        float2 avgFitP = 0f; // mean, median
+        float2 avgFitH = 0f; // mean, median
         float maxFitP = 0f; // abs
         float maxFitH = 0f; // abs
         float minFitP = 0f; // abs
@@ -288,6 +319,34 @@ public class Manager : MonoBehaviour
 
         popDiversityH /= (hunterPopulationSize * (hunterPopulationSize - 1)) * 0.5f;
         popDiversityH /= dnaLenth;
+
+        // write to csv
+        StreamWriter writer = new StreamWriter(path);
+        writer.WriteLine(generation.ToString() + "," +
+            avgFitP.y + "," +
+            avgFitP.x + "," +
+            maxFitP + "," +
+            minFitP + "," +
+            SDFitP + "," +
+            survivalRateP + "," +
+            avgEatenP.x + "," +
+            avgEatenP.y + "," +
+            avgDistP.x + "," +
+            avgDistP.y + "," +
+            popDiversityP + "," 
+            +
+            avgFitH.y + "," +
+            avgFitH.x + "," +
+            maxFitH + "," +
+            minFitH + "," +
+            SDFitH + "," +
+            survivalRateH + "," +
+            avgEatenH.x + "," +
+            avgEatenH.y + "," +
+            avgDistH.x + "," +
+            avgDistH.y + "," +
+            popDiversityH
+            );
     }
 
     private void SpawnNewBerries()
