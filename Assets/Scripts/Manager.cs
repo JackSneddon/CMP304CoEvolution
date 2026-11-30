@@ -95,7 +95,11 @@ public class Manager : MonoBehaviour
             "median berries eaten," +
             "mean distance prey travelled," +
             "median distance prey travelled," +
-            "prey population diversity,"
+            "prey population diversity," +
+            "prey up action count," +
+            "prey down action count," +
+            "prey left action count," +
+            "prey right action count,"
             +
             "median hunter fitness," +
             "mean hunter fitness," +
@@ -107,7 +111,11 @@ public class Manager : MonoBehaviour
             "median prey eaten," +
             "mean distance hunter travelled," +
             "median distance hunter travelled," +
-            "hunter population diversity,"
+            "hunter population diversity," +
+            "hunter up action count," +
+            "hunter down action count," +
+            "hunter left action count," +
+            "hunter right action count,"
             +
             "crossover method"
             );
@@ -337,7 +345,11 @@ public class Manager : MonoBehaviour
             avgEatenP.y + "," +
             avgDistP.x + "," +
             avgDistP.y + "," +
-            popDiversityP + ","
+            popDiversityP + "," +
+            UDLRGeneDistP.x + "," +
+            UDLRGeneDistP.y + "," +
+            UDLRGeneDistP.z + "," +
+            UDLRGeneDistP.w + ","
             +
             avgFitH.y + "," +
             avgFitH.x + "," +
@@ -349,7 +361,11 @@ public class Manager : MonoBehaviour
             avgEatenH.y + "," +
             avgDistH.x + "," +
             avgDistH.y + "," +
-            popDiversityH + ","
+            popDiversityH + "," +
+            UDLRGeneDistH.x + "," +
+            UDLRGeneDistH.y + "," +
+            UDLRGeneDistH.z + "," +
+            UDLRGeneDistH.w + ","
             +
             crossoverMethod.ToString()
             );

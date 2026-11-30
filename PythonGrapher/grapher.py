@@ -7,7 +7,7 @@ CSV_PATH = "LoggedMetrics.csv"
 OUT_DIR = "figures"
 
 df = pd.read_csv(CSV_PATH)
-df.columns = df.columns.str.strip()
+df.columns = df.columns.str.strip().str.lstrip("~")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 BASELINE = None
@@ -48,7 +48,7 @@ def line_band(ax, col, title, ylabel):
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 line_band(axes[0], "mean prey eaten", "Hunters: mean prey eaten", "Mean prey eaten per hunter")
 line_band(axes[1], "mean berries eaten", "Prey: mean berries eaten", "Mean berries eaten per prey")
-save(fig, "01_learning_curves.png")
+save(fig, "learning_curves.png")
 
 for c in conditions:
     sub = df[df["condition"] == c]
@@ -65,7 +65,7 @@ for c in conditions:
     ax1.set_title(f"Coevolution ({c})")
     ax1.grid(alpha=0.3)
     safe = "".join(ch if ch.isalnum() else "_" for ch in c)
-    save(fig, f"02_coevolution_{safe}.png")
+    save(fig, f"coevolution_{safe}.png")
 
 last_gen = df["generation"].max()
 final_df = df[df["generation"] > last_gen - LAST_N]
@@ -80,12 +80,12 @@ for ax, (col, title) in zip(axes, [("mean prey eaten", "Hunters: mean prey eaten
     ax.set_ylabel(col)
     ax.tick_params(axis="x", rotation=45)
     ax.grid(axis="y", alpha=0.3)
-save(fig, "03_crossover_boxplot.png")
+save(fig, "crossover_boxplot.png")
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 line_band(axes[0], "prey population diversity", "Prey population diversity", "Diversity")
 line_band(axes[1], "hunter population diversity", "Hunter population diversity", "Diversity")
-save(fig, "07_diversity_over_generations.png")
+save(fig, "diversity_over_generations.png")
 
 pairs = [
     ("prey population diversity", "mean berries eaten", "Prey"),
@@ -105,7 +105,7 @@ for ax, (xc, yc, label) in zip(axes, pairs):
     ax.set_ylabel(yc)
     ax.set_title(f"{label}: diversity vs performance")
     ax.grid(alpha=0.3)
-save(fig, "08_diversity_vs_performance.png")
+save(fig, "diversity_vs_performance.png")
 
 metrics = [
     ("mean prey eaten", "Hunters: mean prey eaten"),
@@ -125,7 +125,7 @@ for ax, (col, title) in zip(axes, metrics):
     ax.set_title(f"{title}\nGenerations to reach {thr:.3g} (90% of observed range)")
     ax.set_ylabel("Generation")
     ax.grid(axis="y", alpha=0.3)
-save(fig, "12_generations_to_threshold.png")
+save(fig, "generations_to_threshold.png")
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 for ax, p in zip(axes, ["prey", "hunter"]):
@@ -169,5 +169,24 @@ ax.set_title(f"Survival rates ({baseline})")
 ax.legend()
 ax.grid(alpha=0.3)
 save(fig, "supp_survival.png")
+
+actions = ["up", "down", "left", "right"]
+fig, axes = plt.subplots(len(conditions), 2, figsize=(13, 3.2 * len(conditions)), squeeze=False, sharey=True)
+for i, c in enumerate(conditions):
+    sub = df[df["condition"] == c]
+    for j, p in enumerate(["prey", "hunter"]):
+        ax = axes[i][j]
+        cols = [f"{p} {a} action count" for a in actions]
+        means = sub.groupby("generation")[cols].mean()
+        shares = means.div(means.sum(axis=1), axis=0)
+        ax.stackplot(shares.index.to_numpy(), shares.to_numpy().T, labels=[a.capitalize() for a in actions])
+        ax.set_ylim(0, 1)
+        ax.set_xlim(shares.index.min(), shares.index.max())
+        ax.set_title(f"{p.capitalize()} action share ({c})")
+        ax.set_xlabel("Generation")
+        ax.set_ylabel("Share of actions")
+        if i == 0 and j == 0:
+            ax.legend(loc="upper right")
+save(fig, "action_share.png")
 
 plt.show()
