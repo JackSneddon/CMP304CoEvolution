@@ -57,7 +57,7 @@ public class Manager : MonoBehaviour
 
     private System.Random random;
 
-    const string path = "./LoggedMetrics.csv";
+    const string path = "./PythonGrapher/LoggedMetrics.csv";
 
     public void Awake()
     {
@@ -107,8 +107,12 @@ public class Manager : MonoBehaviour
             "median prey eaten," +
             "mean distance hunter travelled," +
             "median distance hunter travelled," +
-            "hunter population diversity"
+            "hunter population diversity,"
+            +
+            "crossover method"
             );
+
+        writer.Close();
     }
 
     private void MakeTimescales()
@@ -255,7 +259,7 @@ public class Manager : MonoBehaviour
             foreach(var n in nk) { sumNk += n*n; }
             popDiversityP += ((preyPopulationSize * preyPopulationSize) - sumNk) * 0.5f;
 
-            UDLRGeneDistP += new float4(nk[1], nk[2], nk[3], nk[4]);
+            UDLRGeneDistP += new float4(nk[0], nk[1], nk[2], nk[3]);
         }
 
         popDiversityP /= (preyPopulationSize * (preyPopulationSize - 1)) * 0.5f;
@@ -314,14 +318,14 @@ public class Manager : MonoBehaviour
             foreach (var n in nk) { sumNk += n*n; }
             popDiversityH += ((hunterPopulationSize * hunterPopulationSize) - sumNk) * 0.5f;
 
-            UDLRGeneDistH += new float4(nk[1], nk[2], nk[3], nk[4]);
+            UDLRGeneDistH += new float4(nk[0], nk[1], nk[2], nk[3]);
         }
 
         popDiversityH /= (hunterPopulationSize * (hunterPopulationSize - 1)) * 0.5f;
         popDiversityH /= dnaLenth;
 
         // write to csv
-        StreamWriter writer = new StreamWriter(path);
+        StreamWriter writer = new StreamWriter(path, append: true);
         writer.WriteLine(generation.ToString() + "," +
             avgFitP.y + "," +
             avgFitP.x + "," +
@@ -333,7 +337,7 @@ public class Manager : MonoBehaviour
             avgEatenP.y + "," +
             avgDistP.x + "," +
             avgDistP.y + "," +
-            popDiversityP + "," 
+            popDiversityP + ","
             +
             avgFitH.y + "," +
             avgFitH.x + "," +
@@ -345,8 +349,12 @@ public class Manager : MonoBehaviour
             avgEatenH.y + "," +
             avgDistH.x + "," +
             avgDistH.y + "," +
-            popDiversityH
+            popDiversityH + ","
+            +
+            crossoverMethod.ToString()
             );
+
+        writer.Close();
     }
 
     private void SpawnNewBerries()

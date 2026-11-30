@@ -7,7 +7,6 @@ public interface ICreature
 {
     public enum MoveAction
     {
-        None,
         Up,
         Down,
         Left,
@@ -28,7 +27,7 @@ public interface ICreature
                 return MoveAction.Left;
         }
 
-        return MoveAction.None;
+        return MoveAction.Up;
     }
 
     public void Init(int stateSize);

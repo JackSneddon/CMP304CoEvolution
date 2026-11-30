@@ -34,7 +34,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     private void Start()
     {
-        action = ICreature.MoveAction.None;
+        action = ICreature.MoveAction.Up;
         lastPos = transform.position;
     }
 
@@ -83,7 +83,7 @@ public class Hunter : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        if (isDead || action == ICreature.MoveAction.None) return;
+        if (isDead) return;
         var dir = new Vector3(0, 0, 0);
         switch (action)
         {

@@ -1,0 +1,173 @@
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+CSV_PATH = "LoggedMetrics.csv"
+OUT_DIR = "figures"
+
+df = pd.read_csv(CSV_PATH)
+df.columns = df.columns.str.strip()
+os.makedirs(OUT_DIR, exist_ok=True)
+
+BASELINE = None
+LAST_N = 10
+
+df = df.rename(columns={df.columns[-1]: "condition"})
+df["condition"] = df["condition"].astype(str).str.strip()
+if "repeat" not in df.columns:
+    df["repeat"] = df.groupby(["condition", "generation"]).cumcount()
+
+conditions = list(df["condition"].unique())
+baseline = BASELINE if BASELINE in conditions else conditions[0]
+base_df = df[df["condition"] == baseline]
+
+
+def agg(data, col):
+    s = data.groupby("generation")[col].agg(["mean", "std"]).fillna(0)
+    return s.index.to_numpy(), s["mean"].to_numpy(), s["std"].to_numpy()
+
+
+def save(fig, name):
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT_DIR, name), dpi=150)
+
+
+def line_band(ax, col, title, ylabel):
+    for c in conditions:
+        x, m, s = agg(df[df["condition"] == c], col)
+        ax.plot(x, m, label=c)
+        ax.fill_between(x, m - s, m + s, alpha=0.2)
+    ax.set_title(title)
+    ax.set_xlabel("Generation")
+    ax.set_ylabel(ylabel)
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+line_band(axes[0], "mean prey eaten", "Hunters: mean prey eaten", "Mean prey eaten per hunter")
+line_band(axes[1], "mean berries eaten", "Prey: mean berries eaten", "Mean berries eaten per prey")
+save(fig, "01_learning_curves.png")
+
+for c in conditions:
+    sub = df[df["condition"] == c]
+    fig, ax1 = plt.subplots(figsize=(9, 5))
+    x, hm, _ = agg(sub, "mean prey eaten")
+    _, ps, _ = agg(sub, "prey survival rate")
+    l1 = ax1.plot(x, hm, color="tab:red", label="Hunter mean prey eaten")
+    ax1.set_xlabel("Generation")
+    ax1.set_ylabel("Hunter mean prey eaten", color="tab:red")
+    ax2 = ax1.twinx()
+    l2 = ax2.plot(x, ps, color="tab:blue", label="Prey survival rate")
+    ax2.set_ylabel("Prey survival rate", color="tab:blue")
+    ax1.legend(l1 + l2, [l.get_label() for l in l1 + l2], loc="best")
+    ax1.set_title(f"Coevolution ({c})")
+    ax1.grid(alpha=0.3)
+    safe = "".join(ch if ch.isalnum() else "_" for ch in c)
+    save(fig, f"02_coevolution_{safe}.png")
+
+last_gen = df["generation"].max()
+final_df = df[df["generation"] > last_gen - LAST_N]
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+for ax, (col, title) in zip(axes, [("mean prey eaten", "Hunters: mean prey eaten"), ("mean berries eaten", "Prey: mean berries eaten")]):
+    data = [final_df[final_df["condition"] == c].groupby("repeat")[col].mean().to_numpy() for c in conditions]
+    ax.boxplot(data)
+    ax.set_xticks(range(1, len(conditions) + 1))
+    ax.set_xticklabels(conditions)
+    ax.set_title(f"{title}\nMean of last {LAST_N} generations, one point per repeat")
+    ax.set_xlabel("Crossover method")
+    ax.set_ylabel(col)
+    ax.tick_params(axis="x", rotation=45)
+    ax.grid(axis="y", alpha=0.3)
+save(fig, "03_crossover_boxplot.png")
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+line_band(axes[0], "prey population diversity", "Prey population diversity", "Diversity")
+line_band(axes[1], "hunter population diversity", "Hunter population diversity", "Diversity")
+save(fig, "07_diversity_over_generations.png")
+
+pairs = [
+    ("prey population diversity", "mean berries eaten", "Prey"),
+    ("hunter population diversity", "mean prey eaten", "Hunters"),
+]
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+for ax, (xc, yc, label) in zip(axes, pairs):
+    if len(conditions) == 1:
+        sc = ax.scatter(df[xc], df[yc], c=df["generation"], cmap="viridis", s=18)
+        fig.colorbar(sc, ax=ax, label="Generation")
+    else:
+        for c in conditions:
+            sub = df[df["condition"] == c]
+            ax.scatter(sub[xc], sub[yc], s=18, alpha=0.7, label=c)
+        ax.legend()
+    ax.set_xlabel(xc)
+    ax.set_ylabel(yc)
+    ax.set_title(f"{label}: diversity vs performance")
+    ax.grid(alpha=0.3)
+save(fig, "08_diversity_vs_performance.png")
+
+metrics = [
+    ("mean prey eaten", "Hunters: mean prey eaten"),
+    ("mean berries eaten", "Prey: mean berries eaten"),
+]
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+for ax, (col, title) in zip(axes, metrics):
+    series = {}
+    for c in conditions:
+        x, m, _ = agg(df[df["condition"] == c], col)
+        series[c] = (x, m)
+    lo = min(m.min() for _, m in series.values())
+    hi = max(m.max() for _, m in series.values())
+    thr = lo + 0.9 * (hi - lo)
+    gens = [x[np.argmax(m >= thr)] for x, m in series.values()]
+    ax.bar([str(c) for c in series], gens)
+    ax.set_title(f"{title}\nGenerations to reach {thr:.3g} (90% of observed range)")
+    ax.set_ylabel("Generation")
+    ax.grid(axis="y", alpha=0.3)
+save(fig, "12_generations_to_threshold.png")
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+for ax, p in zip(axes, ["prey", "hunter"]):
+    x, mean, _ = agg(base_df, f"mean {p} fitness")
+    _, med, _ = agg(base_df, f"median {p} fitness")
+    _, mx, _ = agg(base_df, f"max {p} fitness")
+    _, mn, _ = agg(base_df, f"min {p} fitness")
+    _, sd, _ = agg(base_df, f"{p} fitness standard deviation")
+    ax.plot(x, mean, label="Mean")
+    ax.plot(x, med, label="Median")
+    ax.plot(x, mx, label="Max", linestyle="--")
+    ax.plot(x, mn, label="Min", linestyle="--")
+    ax.fill_between(x, mean - sd, mean + sd, alpha=0.2, label="Mean ± SD")
+    ax.set_title(f"{p.capitalize()} fitness ({baseline})")
+    ax.set_xlabel("Generation")
+    ax.set_ylabel("Fitness")
+    ax.legend()
+    ax.grid(alpha=0.3)
+save(fig, "supp_fitness.png")
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+for ax, p in zip(axes, ["prey", "hunter"]):
+    x, mean, _ = agg(base_df, f"mean distance {p} travelled")
+    _, med, _ = agg(base_df, f"median distance {p} travelled")
+    ax.plot(x, mean, label="Mean")
+    ax.plot(x, med, label="Median")
+    ax.set_title(f"{p.capitalize()} distance travelled ({baseline})")
+    ax.set_xlabel("Generation")
+    ax.set_ylabel("Distance")
+    ax.legend()
+    ax.grid(alpha=0.3)
+save(fig, "supp_distance.png")
+
+fig, ax = plt.subplots(figsize=(9, 5))
+for col, label in [("prey survival rate", "Prey survival rate"), ("hunter survival rate", "Hunter survival rate")]:
+    x, m, _ = agg(base_df, col)
+    ax.plot(x, m, label=label)
+ax.set_xlabel("Generation")
+ax.set_ylabel("Survival rate")
+ax.set_title(f"Survival rates ({baseline})")
+ax.legend()
+ax.grid(alpha=0.3)
+save(fig, "supp_survival.png")
+
+plt.show()
