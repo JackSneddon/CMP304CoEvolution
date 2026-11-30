@@ -167,7 +167,7 @@ public class Manager : MonoBehaviour
         GeneticPopulation.parent2TopPopulationPercent = parent2TopPopulationPercent;
         GeneticPopulation.crossoverUsesElitism = crossoverUsesElitism;
 
-        random = new System.Random();
+        random = new System.Random(8);
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
         prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);
