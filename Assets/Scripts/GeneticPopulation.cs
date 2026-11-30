@@ -15,6 +15,10 @@ public class GeneticPopulation
     private int DNALength;
     private System.Random random;
 
+    public static float parent1TopPopulationPercent = .75f;
+    public static float parent2TopPopulationPercent = .5f;
+    public static bool crossoverUsesElitism = false;
+
     public GeneticPopulation(int populationSize, System.Random random, Func<int, float> fitFun, float mutationRate)
     {
         generation = 0;
@@ -45,8 +49,8 @@ public class GeneticPopulation
         
         for(int i=0; i< population.Count; i++)
         {
-            DNA p1 = ChooseParent(.75f);
-            DNA p2 = ChooseParent(.5f);
+            DNA p1 = crossoverUsesElitism ? bestGenes.Clone() : ChooseParent(parent1TopPopulationPercent);
+            DNA p2 = ChooseParent(parent2TopPopulationPercent);
 
             DNA child = p1.Crossover(p2);
 

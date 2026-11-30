@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Animations;
 using static SwapableFunctions;
 
 public class Manager : MonoBehaviour
@@ -9,14 +10,17 @@ public class Manager : MonoBehaviour
     [Header("Simulation Params")]
     public int maxGenerations;
     public float timePerGeneration;
-    public float mutationRate;
     public int hunterPopulationSize;
     public int preyPopulationSize;
 
-    [Header("Functions")]
+    [Header("Gene Creation")]
     [SerializeField] SwapableFunctions.FitnessHeuristics preyFitFunc;
     [SerializeField] SwapableFunctions.FitnessHeuristics hunterFitFunc;
     [SerializeField] CrossoverFunctions.CrossoverMethod crossoverMethod;
+    public float mutationRate;
+    [Range(0f, 1f)] public float parent1TopPopulationPercent = .75f;
+    [Range(0f, 1f)] public float parent2TopPopulationPercent = .5f;
+    public bool crossoverUsesElitism = false;
 
 
     [Header("Environment Config")]
@@ -49,6 +53,10 @@ public class Manager : MonoBehaviour
     {
         CrossoverFunctions.method = crossoverMethod;
         MakeTimescales();
+
+        GeneticPopulation.parent1TopPopulationPercent = parent1TopPopulationPercent;
+        GeneticPopulation.parent2TopPopulationPercent = parent2TopPopulationPercent;
+        GeneticPopulation.crossoverUsesElitism = crossoverUsesElitism;
 
         random = new System.Random();
 
