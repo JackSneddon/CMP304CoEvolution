@@ -293,9 +293,9 @@ public class Manager : MonoBehaviour
         maxFitP = prey.bestFitness;
         minFitP = prey.population[0].fitness;
         avgFitP.y = (preyPopulationSize & 1) == 0 ? (prey.population[preyPopulationSize / 2].fitness + prey.population[(preyPopulationSize / 2) - 1].fitness) / 2f : prey.population[Mathf.CeilToInt(preyPopulationSize / 2)].fitness;
-        avgEatenP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].berriesEaten + allPrey[(preyPopulationSize / 2) - 1].berriesEaten) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].berriesEaten;
-        avgDmgP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].damage + allPrey[(preyPopulationSize / 2) - 1].damage) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].damage;
-        avgDistP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].distanceTravelled + allPrey[(preyPopulationSize / 2) - 1].distanceTravelled) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].distanceTravelled;
+        avgEatenP.y = (preyPopulationSize & 1) == 0 ? (allPrey[prey.population[preyPopulationSize / 2].ogIdx].berriesEaten + allPrey[prey.population[(preyPopulationSize / 2) - 1].ogIdx].berriesEaten) / 2f : allPrey[prey.population[Mathf.CeilToInt(preyPopulationSize / 2)].ogIdx].berriesEaten;
+        avgDmgP.y = (preyPopulationSize & 1) == 0 ? (allPrey[prey.population[preyPopulationSize / 2].ogIdx].damage + allPrey[prey.population[(preyPopulationSize / 2) - 1].ogIdx].damage) / 2f : allPrey[prey.population[Mathf.CeilToInt(preyPopulationSize / 2)].ogIdx].damage;
+        avgDistP.y = (preyPopulationSize & 1) == 0 ? (allPrey[prey.population[preyPopulationSize / 2].ogIdx].distanceTravelled + allPrey[prey.population[(preyPopulationSize / 2) - 1].ogIdx].distanceTravelled) / 2f : allPrey[prey.population[Mathf.CeilToInt(preyPopulationSize / 2)].ogIdx].distanceTravelled;
 
         for (int i = 0; i < preyPopulationSize; i++)
         {
@@ -352,9 +352,9 @@ public class Manager : MonoBehaviour
         maxFitH = hunters.bestFitness;
         minFitH = hunters.population[0].fitness;
         avgFitH.y = (hunterPopulationSize & 1) == 0 ? (hunters.population[hunterPopulationSize / 2].fitness + hunters.population[(hunterPopulationSize / 2) - 1].fitness) / 2f : hunters.population[Mathf.CeilToInt(hunterPopulationSize / 2)].fitness;
-        avgEatenH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].preyEaten + allHunters[(hunterPopulationSize / 2) - 1].preyEaten) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].preyEaten;
-        avgDmgH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].damage + allHunters[(hunterPopulationSize / 2) - 1].damage) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].damage;
-        avgDistH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].distanceTravelled + allHunters[(hunterPopulationSize / 2) - 1].distanceTravelled) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].distanceTravelled;
+        avgEatenH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunters.population[hunterPopulationSize / 2].ogIdx].preyEaten + allHunters[hunters.population[(hunterPopulationSize / 2) - 1].ogIdx].preyEaten) / 2f : allHunters[hunters.population[Mathf.CeilToInt(hunterPopulationSize / 2)].ogIdx].preyEaten;
+        avgDmgH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunters.population[hunterPopulationSize / 2].ogIdx].damage + allHunters[hunters.population[(hunterPopulationSize / 2) - 1].ogIdx].damage) / 2f : allHunters[hunters.population[Mathf.CeilToInt(hunterPopulationSize / 2)].ogIdx].damage;
+        avgDistH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunters.population[hunterPopulationSize / 2].ogIdx].distanceTravelled + allHunters[hunters.population[(hunterPopulationSize / 2) - 1].ogIdx].distanceTravelled) / 2f : allHunters[hunters.population[Mathf.CeilToInt(hunterPopulationSize / 2)].ogIdx].distanceTravelled;
 
         for (int i = 0; i < hunterPopulationSize; i++)
         {

@@ -129,6 +129,7 @@ public class DNA
     public List<ICreature.MoveAction> genes;
     public float fitness;
     public float fitRank;
+    public int ogIdx;
 
     public Func<int, float> calcFitness;
     public System.Random random;

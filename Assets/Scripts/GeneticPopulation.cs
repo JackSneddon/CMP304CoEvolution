@@ -32,6 +32,7 @@ public class GeneticPopulation
         for(int i = 0; i < populationSize; i++)
         {
             population.Add(new DNA(DNALength, fitFun, random, true));
+            population.Last().ogIdx = i;
         }
     }
 
@@ -51,6 +52,7 @@ public class GeneticPopulation
             DNA p2 = ChooseParent(parent2TopPopulationPercent);
 
             DNA child = p1.Crossover(p2);
+            child.ogIdx = i;
 
             child.Mutate(mutationRate);
 
