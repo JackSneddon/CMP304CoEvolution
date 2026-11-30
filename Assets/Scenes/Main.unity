@@ -1448,11 +1448,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Manager
   maxGenerations: 30
   timePerGeneration: 30
-  hunterPopulationSize: 150
-  preyPopulationSize: 150
-  preyFitFunc: 9
-  hunterFitFunc: 10
-  crossoverMethod: 3
+  hunterPopulationSize: 50
+  preyPopulationSize: 50
+  preyFitFunc: 0
+  hunterFitFunc: 0
+  crossoverMethod: 0
   mutationRate: 0.01
   parent1TopPopulationPercent: 0.75
   parent2TopPopulationPercent: 0.65
@@ -1462,7 +1462,8 @@ MonoBehaviour:
   hunterPrefab: {fileID: 4446826689385315825, guid: 755aebcf8dd3c2546bf005829bffe4e7, type: 3}
   preyPrefab: {fileID: 5139605386492381753, guid: 9ac6a65199e50e94e9096676b31b48a9, type: 3}
   berryPrefab: {fileID: 3666533116068923357}
-  timescale: 12
+  runVarianceTests: 1
+  timescale: 50
   allHunters: []
   allPrey: []
   allBerries: []

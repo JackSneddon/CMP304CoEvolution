@@ -12,11 +12,27 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 BASELINE = None
 LAST_N = 10
+HUNTER_FUNCTION = None
+PREY_FUNCTION = None
+CROSSOVER = None
+
+PREY_FN = "prey fitness function"
+HUNTER_FN = "hunter fitness function"
 
 df = df.rename(columns={df.columns[-1]: "condition"})
 df["condition"] = df["condition"].astype(str).str.strip()
+for c in (PREY_FN, HUNTER_FN):
+    df[c] = df[c].astype(str).str.strip()
 if "repeat" not in df.columns:
-    df["repeat"] = df.groupby(["condition", "generation"]).cumcount()
+    df["repeat"] = df.groupby(["condition", PREY_FN, HUNTER_FN, "generation"]).cumcount()
+
+full = df.copy()
+if CROSSOVER is not None:
+    full = full[full["condition"] == CROSSOVER]
+if HUNTER_FUNCTION is not None:
+    df = df[df[HUNTER_FN] == HUNTER_FUNCTION]
+if PREY_FUNCTION is not None:
+    df = df[df[PREY_FN] == PREY_FUNCTION]
 
 conditions = list(df["condition"].unique())
 baseline = BASELINE if BASELINE in conditions else conditions[0]
@@ -169,6 +185,29 @@ ax.set_title(f"Survival rates ({baseline})")
 ax.legend()
 ax.grid(alpha=0.3)
 save(fig, "supp_survival.png")
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+panels = [
+    (HUNTER_FN, "mean prey eaten", "Hunters: mean prey eaten"),
+    (HUNTER_FN, "hunter survival rate", "Hunters: survival rate"),
+    (PREY_FN, "mean berries eaten", "Prey: mean berries eaten"),
+    (PREY_FN, "prey survival rate", "Prey: survival rate"),
+]
+for ax, (fn_col, metric, title) in zip(axes.ravel(), panels):
+    names = list(full[fn_col].unique())
+    data = []
+    for n in names:
+        sub = full[full[fn_col] == n]
+        sub = sub[sub["generation"] > sub["generation"].max() - LAST_N]
+        data.append(sub.groupby(["condition", "repeat"])[metric].mean().to_numpy())
+    ax.boxplot(data)
+    ax.set_xticks(range(1, len(names) + 1))
+    ax.set_xticklabels(names, rotation=60, ha="right")
+    ax.set_title(f"{title}\nMean of last {LAST_N} generations, one point per repeat")
+    ax.set_xlabel("Fitness function")
+    ax.set_ylabel(metric)
+    ax.grid(axis="y", alpha=0.3)
+save(fig, "fitness_function_boxplot.png")
 
 actions = ["up", "down", "left", "right"]
 fig, axes = plt.subplots(len(conditions), 2, figsize=(13, 3.2 * len(conditions)), squeeze=False, sharey=True)

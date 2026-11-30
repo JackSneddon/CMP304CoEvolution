@@ -17,8 +17,8 @@ public class CrossoverFunctions
         ShuffleCrossover,
 
         // Value
-        Average,
-        Heuristic,
+        //Average,
+        //Heuristic,
     }
 
     public static CrossoverMethod method = CrossoverMethod.FirstParent;
@@ -102,24 +102,24 @@ public class CrossoverFunctions
             return child;
         } },
 
-        {CrossoverMethod.Average, (DNA a, DNA b) => { 
-            var child = a.Clone();
-            for(int i =0; i < child.genes.Count; i++)
-            {
-                child.genes[i] = (ICreature.MoveAction)((int)child.genes[i] + (int)b.genes[i]);
-                child.genes[i] = (ICreature.MoveAction)((int)child.genes[i] / 2);
-            }
+        //{CrossoverMethod.Average, (DNA a, DNA b) => { 
+        //    var child = a.Clone();
+        //    for(int i =0; i < child.genes.Count; i++)
+        //    {
+        //        child.genes[i] = (ICreature.MoveAction)((int)child.genes[i] + (int)b.genes[i]);
+        //        child.genes[i] = (ICreature.MoveAction)((int)child.genes[i] / 2);
+        //    }
 
-            return child;
-        } },
-        {CrossoverMethod.Heuristic, (DNA a, DNA b) => {
-            var child = a.Clone();
-            for(int i =0; i < child.genes.Count;i++)
-            {
-                child.genes[i] = (ICreature.MoveAction)Mathf.FloorToInt(a.fitRank *  ((int)a.genes[i] -  (int)b.genes[i]) + (int)b.genes[i]);
-            }
-            return child;
-        } },
+        //    return child;
+        //} },
+        //{CrossoverMethod.Heuristic, (DNA a, DNA b) => {
+        //    var child = a.Clone();
+        //    for(int i =0; i < child.genes.Count;i++)
+        //    {
+        //        child.genes[i] = (ICreature.MoveAction)Mathf.FloorToInt(a.fitRank *  ((int)a.genes[i] -  (int)b.genes[i]) + (int)b.genes[i]);
+        //    }
+        //    return child;
+        //} },
 
     };
 }

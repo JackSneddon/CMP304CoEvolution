@@ -33,6 +33,7 @@ public class Manager : MonoBehaviour
     public GameObject berryPrefab;
 
     [Header("Util")]
+    public bool runVarianceTests = false;
     public float timescale;
     public static Rect bounds;
 
@@ -57,11 +58,109 @@ public class Manager : MonoBehaviour
 
     private System.Random random;
 
-    const string path = "./PythonGrapher/LoggedMetrics.csv";
+    string path = "./PythonGrapher/LoggedMetrics.csv";
+
+    int settingsPerm = 0;
+    List<Tuple<CrossoverFunctions.CrossoverMethod, SwapableFunctions.FitnessHeuristics, SwapableFunctions.FitnessHeuristics>> crossPFitHFitPermutations;
 
     public void Awake()
     {
-        CrossoverFunctions.method = crossoverMethod;
+        crossPFitHFitPermutations = new List<Tuple<CrossoverFunctions.CrossoverMethod, FitnessHeuristics, FitnessHeuristics>>();
+
+        foreach(var c in Enum.GetValues(typeof(CrossoverFunctions.CrossoverMethod)))
+        {
+            foreach (var p in Enum.GetValues(typeof(FitnessHeuristics)))
+            {
+                foreach (var h in Enum.GetValues(typeof(FitnessHeuristics)))
+                {
+                    crossPFitHFitPermutations.Add(new Tuple<CrossoverFunctions.CrossoverMethod, SwapableFunctions.FitnessHeuristics, SwapableFunctions.FitnessHeuristics>(
+                        (CrossoverFunctions.CrossoverMethod)c,
+                        (FitnessHeuristics)p,
+                        (FitnessHeuristics)h
+                        ));
+                }
+            }
+        }
+
+        // write csv headings
+        StreamWriter writer = new StreamWriter(path);
+        writer.WriteLine("generation," +
+            "median prey fitness," +
+            "mean prey fitness," +
+            "max prey fitness," +
+            "min prey fitness," +
+            "prey fitness standard deviation," +
+            "prey survival rate," +
+            "mean berries eaten," +
+            "median berries eaten," +
+            "mean distance prey travelled," +
+            "median distance prey travelled," +
+            "prey population diversity," +
+            "prey up action count," +
+            "prey down action count," +
+            "prey left action count," +
+            "prey right action count," +
+            "prey fitness function,"
+            +
+            "median hunter fitness," +
+            "mean hunter fitness," +
+            "max hunter fitness," +
+            "min hunter fitness," +
+            "hunter fitness standard deviation," +
+            "hunter survival rate," +
+            "mean prey eaten," +
+            "median prey eaten," +
+            "mean distance hunter travelled," +
+            "median distance hunter travelled," +
+            "hunter population diversity," +
+            "hunter up action count," +
+            "hunter down action count," +
+            "hunter left action count," +
+            "hunter right action count," +
+            "hunter fitness function,"
+            +
+            "crossover method"
+            );
+
+        writer.Close();
+
+        Init(crossPFitHFitPermutations[0].Item1, crossPFitHFitPermutations[0].Item2, crossPFitHFitPermutations[0].Item3);
+    }
+
+    private void Init(CrossoverFunctions.CrossoverMethod cross, SwapableFunctions.FitnessHeuristics preyFit, SwapableFunctions.FitnessHeuristics hunterFit)
+    {
+        if(!runVarianceTests)
+        {
+            cross = crossoverMethod;
+            preyFit = preyFitFunc;
+            hunterFit = hunterFitFunc;
+        }
+        else // catchg incase I didn't update these properly elesewhere
+        {
+            crossoverMethod = cross;
+            preyFitFunc = preyFit;
+            hunterFitFunc = hunterFit;
+        }
+
+            foreach (var g in allPrey) { Destroy(g.gameObject); }
+        foreach(var g in allHunters) { Destroy(g.gameObject); }
+        foreach(var g in allBerries) { Destroy(g.gameObject); }
+
+        allPrey.Clear();
+        allHunters.Clear();
+        allBerries.Clear();
+
+        CrossoverFunctions.method = cross;
+        preyFitFunc = preyFit;
+        hunterFitFunc = hunterFit;
+
+        generation = 0;
+        reachedEat10H = false;
+        reachedEat10P = false;
+        generationsTakenToEat10H = 0;
+        generationsTakenToEat10P = 0;
+        
+
         MakeTimescales();
 
         GeneticPopulation.parent1TopPopulationPercent = parent1TopPopulationPercent;
@@ -82,45 +181,7 @@ public class Manager : MonoBehaviour
 
         simulating = true;
 
-        // write csv headings
-        StreamWriter writer = new StreamWriter(path);
-        writer.WriteLine("generation," +
-            "median prey fitness," +
-            "mean prey fitness," +
-            "max prey fitness," +
-            "min prey fitness," +
-            "prey fitness standard deviation," +
-            "prey survival rate," +
-            "mean berries eaten," +
-            "median berries eaten," +
-            "mean distance prey travelled," +
-            "median distance prey travelled," +
-            "prey population diversity," +
-            "prey up action count," +
-            "prey down action count," +
-            "prey left action count," +
-            "prey right action count,"
-            +
-            "median hunter fitness," +
-            "mean hunter fitness," +
-            "max hunter fitness," +
-            "min hunter fitness," +
-            "hunter fitness standard deviation," +
-            "hunter survival rate," +
-            "mean prey eaten," +
-            "median prey eaten," +
-            "mean distance hunter travelled," +
-            "median distance hunter travelled," +
-            "hunter population diversity," +
-            "hunter up action count," +
-            "hunter down action count," +
-            "hunter left action count," +
-            "hunter right action count,"
-            +
-            "crossover method"
-            );
-
-        writer.Close();
+        Debug.Log("Starting simulation unit of Crossover: " + cross.ToString() + " PreyFit: " + preyFit.ToString() + " HunterFit: " + hunterFit.ToString());
     }
 
     private void MakeTimescales()
@@ -163,7 +224,13 @@ public class Manager : MonoBehaviour
 
                 if (generation >= maxGenerations) // end sim
                 {
-                    StopGame();
+                    if(++settingsPerm >= crossPFitHFitPermutations.Count || !runVarianceTests)
+                    {
+                        StopGame();
+                        return;
+                    }
+
+                    Init(crossPFitHFitPermutations[settingsPerm].Item1, crossPFitHFitPermutations[settingsPerm].Item2, crossPFitHFitPermutations[settingsPerm].Item3);
                 }
                 else // new generation time
                 {
@@ -349,7 +416,8 @@ public class Manager : MonoBehaviour
             UDLRGeneDistP.x + "," +
             UDLRGeneDistP.y + "," +
             UDLRGeneDistP.z + "," +
-            UDLRGeneDistP.w + ","
+            UDLRGeneDistP.w + "," +
+            preyFitFunc.ToString() + ","
             +
             avgFitH.y + "," +
             avgFitH.x + "," +
@@ -365,7 +433,8 @@ public class Manager : MonoBehaviour
             UDLRGeneDistH.x + "," +
             UDLRGeneDistH.y + "," +
             UDLRGeneDistH.z + "," +
-            UDLRGeneDistH.w + ","
+            UDLRGeneDistH.w + "," +
+            hunterFitFunc.ToString() + ","
             +
             crossoverMethod.ToString()
             );
