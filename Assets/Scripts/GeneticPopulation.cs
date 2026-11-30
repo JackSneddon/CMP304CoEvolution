@@ -43,8 +43,6 @@ public class GeneticPopulation
         generation++;
         if (population.Count <= 0 || generation == 1) return;
 
-        CalculateFitness();
-
         List<DNA> newPop = new List<DNA>();
         
         for(int i=0; i< population.Count; i++)
@@ -67,20 +65,10 @@ public class GeneticPopulation
     /// </summary>
     public void CalculateFitness()
     {
-        DNA best = population[0];
-        best.CalculateFitness(0);
-
         for(int i = 0; i < population.Count; i++)
         {
-            if(population[i].CalculateFitness(i) > best.fitness)
-            {
-                best = population[i];
-                best.CalculateFitness(i);
-            }
+            population[i].CalculateFitness(i);
         }
-
-        bestFitness = best.fitness;
-        bestGenes = best.Clone();
 
         population = population.OrderBy(ch => ch.fitness).ToList();
         float invPop = 1f / (float)population.Count;
@@ -88,6 +76,9 @@ public class GeneticPopulation
         {
             population[i].fitRank = i * invPop;
         }
+
+        bestGenes = population.Last().Clone();
+        bestFitness = bestGenes.fitness;
     }
 
     /// <summary>

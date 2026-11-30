@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Animations;
 using static SwapableFunctions;
@@ -38,6 +39,12 @@ public class Manager : MonoBehaviour
     public List<Hunter> allHunters = new List<Hunter>();
     public List<Prey> allPrey = new List<Prey>();
     public List<Berry> allBerries = new List<Berry>();
+
+    // tracking
+    bool reachedEat10P = false;
+    int generationsTakenToEat10P = 0;
+    bool reachedEat10H = false;
+    int generationsTakenToEat10H = 0;
 
     private float timeLeft = 0;
     private GeneticPopulation hunters;
@@ -104,27 +111,10 @@ public class Manager : MonoBehaviour
                 // update time distance scale incase user changed round tiome
                 MakeTimescales();
 
-                float preyGoalAvg = 0f;
-                float preyHealthAvg = 0f;
-                float huntersGoalAvg = 0f;
+                prey.CalculateFitness();
+                hunters.CalculateFitness();
 
-                foreach (var p in allPrey)
-                {
-                    preyGoalAvg += p.berriesEaten;
-                    preyHealthAvg += p.health;
-                }
-                foreach (var p in allHunters)
-                {
-                    huntersGoalAvg += p.preyEaten;
-                }
-
-                huntersGoalAvg /= hunterPopulationSize;
-                preyGoalAvg /= preyPopulationSize;
-                preyHealthAvg /= preyPopulationSize;
-
-                Debug.Log("Generation " + generation + " avg prey eaten: " + huntersGoalAvg);
-                //Debug.Log("Generation " + generation + " avg berries eaten: " + preyGoalAvg);
-                Debug.Log("Generation " + generation + " avg prey health: " + preyHealthAvg);
+                LogMetrics();
 
                 generation++;
 
@@ -143,6 +133,161 @@ public class Manager : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void LogMetrics()
+    {
+        // per gen
+        float2 avgFitP = 0f; // median
+        float2 avgFitH = 0f; // median
+        float maxFitP = 0f; // abs
+        float maxFitH = 0f; // abs
+        float minFitP = 0f; // abs
+        float minFitH = 0f; // abs 
+        float SDFitP = 0f; // SD
+        float SDFitH = 0f; // SD
+
+        float survivalRateP = 0f; // mean
+        float survivalRateH = 0f; // mean
+
+        float2 avgEatenP = 0f; // mean, median
+        float2 avgEatenH = 0f; // mean, median
+
+
+        float2 avgDmgP = 0f; // mean, median
+        float2 avgDmgH = 0f; // mean, median
+
+        float2 avgDistP = 0f; // mean, median
+        float2 avgDistH = 0f; // mean, median
+
+        // overall
+        bool ate10P = false;
+        bool ate10H = false;
+
+        float popDiversityP = 0f;
+        float popDiversityH = 0f;
+
+        float4 UDLRGeneDistP = 0f;
+        float4 UDLRGeneDistH = 0f;
+
+        // temp vlues for running
+        int dnaLenth = Chromosome.DNALength();
+        float eatenTotal = 0f;
+        float dmgTotal = 0f;
+        float distTotal = 0f;
+        float sumSqrDev = 0f;
+        int numDead = 0;
+
+        // prey
+
+        maxFitP = prey.bestFitness;
+        minFitP = prey.population[0].fitness;
+        avgFitP.y = (preyPopulationSize & 1) == 0 ? (prey.population[preyPopulationSize / 2].fitness + prey.population[(preyPopulationSize / 2) - 1].fitness) / 2f : prey.population[Mathf.CeilToInt(preyPopulationSize / 2)].fitness;
+        avgEatenP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].berriesEaten + allPrey[(preyPopulationSize / 2) - 1].berriesEaten) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].berriesEaten;
+        avgDmgP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].damage + allPrey[(preyPopulationSize / 2) - 1].damage) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].damage;
+        avgDistP.y = (preyPopulationSize & 1) == 0 ? (allPrey[preyPopulationSize / 2].distanceTravelled + allPrey[(preyPopulationSize / 2) - 1].distanceTravelled) / 2f : allPrey[Mathf.CeilToInt(preyPopulationSize / 2)].distanceTravelled;
+
+        for (int i = 0; i < preyPopulationSize; i++)
+        {
+            avgFitP.x += prey.population[i].fitness;
+            eatenTotal += allPrey[i].berriesEaten;
+            dmgTotal += allPrey[i].damage;
+            distTotal += allPrey[i].distanceTravelled;
+            if (allPrey[i].isDead) numDead++;
+
+            if (allPrey[i].berriesEaten >= 10) ate10P = true;
+        }
+        avgFitP.x /= preyPopulationSize;
+        foreach (var p in prey.population)
+        {
+            sumSqrDev += (p.fitness - avgFitP.x) * (p.fitness - avgFitP.x);
+        }
+        SDFitP = Mathf.Sqrt(sumSqrDev / preyPopulationSize);
+
+        avgEatenP.x = eatenTotal / preyPopulationSize;
+        avgDmgP.x = dmgTotal/ preyPopulationSize;
+        avgDistP.x = distTotal / preyPopulationSize;
+        survivalRateP = (float)(preyPopulationSize - numDead) / preyPopulationSize;
+
+        if (!reachedEat10P) { if (ate10P) reachedEat10P = true; else generationsTakenToEat10P++; }
+
+        // per locus mena haming
+        for (int i =0; i < dnaLenth; i++)
+        {
+            int[] nk = new int[Enum.GetValues(typeof(ICreature.MoveAction)).Length];
+            foreach(var p in prey.population)
+            {
+                nk[(int)p.genes[i]]++;
+            }
+
+            float sumNk = 0;
+            foreach(var n in nk) { sumNk += n*n; }
+            popDiversityP += ((preyPopulationSize * preyPopulationSize) - sumNk) * 0.5f;
+
+            UDLRGeneDistP += new float4(nk[1], nk[2], nk[3], nk[4]);
+        }
+
+        popDiversityP /= (preyPopulationSize * (preyPopulationSize - 1)) * 0.5f;
+        popDiversityP /= dnaLenth;
+
+        // reset temps
+        dnaLenth = Chromosome.DNALength();
+        eatenTotal = 0f;
+        dmgTotal = 0f;
+        distTotal = 0f;
+        sumSqrDev = 0f;
+        numDead = 0;
+
+        // hunters
+        maxFitH = hunters.bestFitness;
+        minFitH = hunters.population[0].fitness;
+        avgFitH.y = (hunterPopulationSize & 1) == 0 ? (hunters.population[hunterPopulationSize / 2].fitness + hunters.population[(hunterPopulationSize / 2) - 1].fitness) / 2f : hunters.population[Mathf.CeilToInt(hunterPopulationSize / 2)].fitness;
+        avgEatenH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].preyEaten + allHunters[(hunterPopulationSize / 2) - 1].preyEaten) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].preyEaten;
+        avgDmgH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].damage + allHunters[(hunterPopulationSize / 2) - 1].damage) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].damage;
+        avgDistH.y = (hunterPopulationSize & 1) == 0 ? (allHunters[hunterPopulationSize / 2].distanceTravelled + allHunters[(hunterPopulationSize / 2) - 1].distanceTravelled) / 2f : allHunters[Mathf.CeilToInt(hunterPopulationSize / 2)].distanceTravelled;
+
+        for (int i = 0; i < hunterPopulationSize; i++)
+        {
+            avgFitH.x += hunters.population[i].fitness;
+            eatenTotal += allHunters[i].preyEaten;
+            dmgTotal += allHunters[i].damage;
+            distTotal += allHunters[i].distanceTravelled;
+            if (allHunters[i].isDead) numDead++;
+
+            if (allHunters[i].preyEaten >= 10) ate10H = true;
+        }
+        avgFitH.x /= hunterPopulationSize;
+        foreach (var p in hunters.population)
+        {
+            sumSqrDev += (p.fitness - avgFitH.x) * (p.fitness - avgFitH.x);
+        }
+        SDFitH = Mathf.Sqrt(sumSqrDev / hunterPopulationSize);
+
+        avgEatenH.x = eatenTotal / hunterPopulationSize;
+        avgDmgH.x = dmgTotal / hunterPopulationSize;
+        avgDistH.x = distTotal / hunterPopulationSize;
+        survivalRateH = (float)(hunterPopulationSize - numDead) / hunterPopulationSize;
+
+        if (!reachedEat10H) { if (ate10H) reachedEat10H = true; else generationsTakenToEat10H++; }
+
+        // per locus mena haming
+        for (int i = 0; i < dnaLenth; i++)
+        {
+            int[] nk = new int[Enum.GetValues(typeof(ICreature.MoveAction)).Length];
+            foreach (var p in hunters.population)
+            {
+                nk[(int)p.genes[i]]++;
+            }
+
+            float sumNk = 0;
+            foreach (var n in nk) { sumNk += n*n; }
+            popDiversityH += ((hunterPopulationSize * hunterPopulationSize) - sumNk) * 0.5f;
+
+            UDLRGeneDistH += new float4(nk[1], nk[2], nk[3], nk[4]);
+        }
+
+        popDiversityH /= (hunterPopulationSize * (hunterPopulationSize - 1)) * 0.5f;
+        popDiversityH /= dnaLenth;
     }
 
     private void SpawnNewBerries()
