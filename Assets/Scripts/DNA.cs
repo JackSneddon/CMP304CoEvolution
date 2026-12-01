@@ -21,8 +21,6 @@ public class CrossoverFunctions
         //Heuristic,
     }
 
-    public static CrossoverMethod method = CrossoverMethod.FirstParent;
-
     private static System.Random random = new System.Random(8);
     private static int crossOvers = 3;
 
@@ -149,9 +147,9 @@ public class DNA
         }
     }
 
-    public DNA Crossover(DNA otherParent)
+    public DNA Crossover(DNA otherParent, CrossoverFunctions.CrossoverMethod method)
     {
-        return CrossoverFunctions.methods[CrossoverFunctions.method](this, otherParent);
+        return CrossoverFunctions.methods[method](this, otherParent);
     }
 
     public void Mutate(float rate)

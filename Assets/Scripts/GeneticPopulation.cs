@@ -1,7 +1,8 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using static CrossoverFunctions;
 
 public class GeneticPopulation
 {
@@ -18,6 +19,8 @@ public class GeneticPopulation
     public static float parent1TopPopulationPercent = .75f;
     public static float parent2TopPopulationPercent = .5f;
     public static bool crossoverUsesElitism = false;
+
+    public CrossoverMethod cross = CrossoverMethod.FirstParent;
 
     public GeneticPopulation(int populationSize, System.Random random, Func<int, float> fitFun, float mutationRate)
     {
@@ -51,7 +54,7 @@ public class GeneticPopulation
             DNA p1 = crossoverUsesElitism ? bestGenes.Clone() : ChooseParent(parent1TopPopulationPercent);
             DNA p2 = ChooseParent(parent2TopPopulationPercent);
 
-            DNA child = p1.Crossover(p2);
+            DNA child = p1.Crossover(p2, cross);
             child.ogIdx = i;
 
             child.Mutate(mutationRate);

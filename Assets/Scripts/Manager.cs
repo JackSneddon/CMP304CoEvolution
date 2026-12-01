@@ -18,7 +18,8 @@ public class Manager : MonoBehaviour
     [Header("Gene Creation")]
     [SerializeField] SwapableFunctions.FitnessHeuristics preyFitFunc;
     [SerializeField] SwapableFunctions.FitnessHeuristics hunterFitFunc;
-    [SerializeField] CrossoverFunctions.CrossoverMethod crossoverMethod;
+    [SerializeField] CrossoverFunctions.CrossoverMethod preyCrossover;
+    [SerializeField] CrossoverFunctions.CrossoverMethod hunterCrossover;
     public float mutationRate;
     [Range(0f, 1f)] public float parent1TopPopulationPercent = .75f;
     [Range(0f, 1f)] public float parent2TopPopulationPercent = .5f;
@@ -119,7 +120,8 @@ public class Manager : MonoBehaviour
             "hunter right action count," +
             "hunter fitness function,"
             +
-            "crossover method"
+            "prey crossover method," +
+            "hunter crossover method,"
             );
 
         writer.Close();
@@ -131,28 +133,25 @@ public class Manager : MonoBehaviour
     {
         if(!runVarianceTests)
         {
-            cross = crossoverMethod;
+            cross = preyCrossover;
             preyFit = preyFitFunc;
             hunterFit = hunterFitFunc;
         }
         else // catchg incase I didn't update these properly elesewhere
         {
-            crossoverMethod = cross;
+            preyCrossover = cross;
+            hunterCrossover = cross;
             preyFitFunc = preyFit;
             hunterFitFunc = hunterFit;
         }
 
-            foreach (var g in allPrey) { Destroy(g.gameObject); }
+        foreach (var g in allPrey) { Destroy(g.gameObject); }
         foreach(var g in allHunters) { Destroy(g.gameObject); }
         foreach(var g in allBerries) { Destroy(g.gameObject); }
 
         allPrey.Clear();
         allHunters.Clear();
         allBerries.Clear();
-
-        CrossoverFunctions.method = cross;
-        preyFitFunc = preyFit;
-        hunterFitFunc = hunterFit;
 
         generation = 0;
         reachedEat10H = false;
@@ -172,6 +171,9 @@ public class Manager : MonoBehaviour
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
         prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);
 
+        hunters.cross = hunterCrossover;
+        prey.cross = preyCrossover;
+
         bounds = GetComponent<RectTransform>().rect;
 
         timeLeft = timePerGeneration;
@@ -181,7 +183,7 @@ public class Manager : MonoBehaviour
 
         simulating = true;
 
-        Debug.Log("Starting simulation unit of Crossover: " + cross.ToString() + " PreyFit: " + preyFit.ToString() + " HunterFit: " + hunterFit.ToString());
+        Debug.Log("Starting simulation unit of Prey Crossover: " + preyCrossover.ToString() + " PreyFit: " + preyFitFunc.ToString() + " | Hunter Crossover: " + hunterCrossover.ToString() + " HunterFit: " + hunterFitFunc.ToString());
     }
 
     private void MakeTimescales()
@@ -436,7 +438,8 @@ public class Manager : MonoBehaviour
             UDLRGeneDistH.w + "," +
             hunterFitFunc.ToString() + ","
             +
-            crossoverMethod.ToString()
+            preyCrossover.ToString() + "," +
+            hunterCrossover.ToString()
             );
 
         writer.Close();
