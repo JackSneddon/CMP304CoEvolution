@@ -189,7 +189,7 @@ public class Manager : MonoBehaviour
     private void MakeTimescales()
     {
         Time.timeScale = timescale;
-        dt = Time.deltaTime;
+        dt = 1 / 60f;
 
         float scale = timePerGeneration / 30f;
         Chromosome.distSpeeds = new float[3]

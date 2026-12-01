@@ -35,7 +35,7 @@ if PREY_FUNCTION is not None:
     df = df[df[PREY_FN] == PREY_FUNCTION]
 
 conditions = list(df["condition"].unique())
-baseline = BASELINE if BASELINE in conditions else conditions[0]
+baseline = BASELINE if BASELINE in conditions else conditions[2]
 base_df = df[df["condition"] == baseline]
 
 

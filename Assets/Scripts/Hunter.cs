@@ -88,16 +88,16 @@ public class Hunter : MonoBehaviour, ICreature
         switch (action)
         {
             case ICreature.MoveAction.Up:
-                dir += new Vector3(0, speed * Time.deltaTime, 0);
+                dir += new Vector3(0, speed *Manager.dt, 0);
                 break;
             case ICreature.MoveAction.Down:
-                dir -= new Vector3(0, speed * Time.deltaTime, 0);
+                dir -= new Vector3(0, speed *Manager.dt, 0);
                 break;
             case ICreature.MoveAction.Left:
-                dir -= new Vector3(speed * Time.deltaTime, 0, 0);
+                dir -= new Vector3(speed *Manager.dt, 0, 0);
                 break;
             case ICreature.MoveAction.Right:
-                dir += new Vector3(speed * Time.deltaTime, 0, 0);
+                dir += new Vector3(speed *Manager.dt, 0, 0);
                 break;
         }
 
