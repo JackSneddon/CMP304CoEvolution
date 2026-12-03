@@ -27,17 +27,17 @@ public class GeneticPopulation
     {
         generation = 0;
         this.mutationRate = mutationRate;
-        population = new List<DNA>(new DNA[populationSize]);
+        population = new List<DNA>();
         this.random = random;
 
         DNALength = Chromosome.DNALength();
         bestGenes = new DNA(DNALength, fitFun,random, false);
 
-        Parallel.For(0, populationSize, i =>
+        for(int i = 0; i < populationSize; i++)
         {
-            population[i] = new DNA(DNALength, fitFun, random, true);
-            population[i].ogIdx = i;
-        });
+            population.Add(new DNA(DNALength, fitFun, random, true));
+            population.Last().ogIdx = i;
+        }
     }
 
     /// <summary>
