@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using static CrossoverFunctions;
 
@@ -26,17 +27,17 @@ public class GeneticPopulation
     {
         generation = 0;
         this.mutationRate = mutationRate;
-        population = new List<DNA>();
+        population = new List<DNA>(new DNA[populationSize]);
         this.random = random;
 
         DNALength = Chromosome.DNALength();
         bestGenes = new DNA(DNALength, fitFun,random, false);
 
-        for(int i = 0; i < populationSize; i++)
+        Parallel.For(0, populationSize, i =>
         {
-            population.Add(new DNA(DNALength, fitFun, random, true));
-            population.Last().ogIdx = i;
-        }
+            population[i] = new DNA(DNALength, fitFun, random, true);
+            population[i].ogIdx = i;
+        });
     }
 
     /// <summary>
@@ -70,17 +71,17 @@ public class GeneticPopulation
     /// </summary>
     public void CalculateFitness()
     {
-        for(int i = 0; i < population.Count; i++)
+        Parallel.For(0, population.Count, i =>
         {
             population[i].CalculateFitness(i);
-        }
+        });
 
         population = population.OrderBy(ch => ch.fitness).ToList();
         float invPop = 1f / (float)population.Count;
-        for (int i = 0; i < population.Count; i++)
+        Parallel.For(0, population.Count, i =>
         {
             population[i].fitRank = i * invPop;
-        }
+        });
 
         bestGenes = population.Last().Clone();
         bestFitness = bestGenes.fitness;

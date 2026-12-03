@@ -188,15 +188,14 @@ public class Manager : MonoBehaviour
 
     private void MakeTimescales()
     {
-        Time.timeScale = timescale;
+        //Time.timeScale = timescale;
         dt = 1 / 60f;
 
-        float scale = timePerGeneration / 30f;
         Chromosome.distSpeeds = new float[3]
         {
-            scale*1.5f,
-            scale*9f,
-            scale*15f,
+            dt*1.5f,
+            dt*9f,
+            dt*15f,
         };
     }
 
@@ -208,9 +207,12 @@ public class Manager : MonoBehaviour
 
             if (timeLeft > 0) // keep runnign current sim
             {
-                timeLeft -= Time.deltaTime;
+                for(int i =0; i < timescale && timeLeft >0; i++)
+                {
+                    timeLeft -= dt;
 
-                UpdateAndMoveCreatures();
+                    UpdateAndMoveCreatures();
+                }
             }
             else // sim over, new generation time
             {
@@ -324,20 +326,20 @@ public class Manager : MonoBehaviour
         if (!reachedEat10P) { if (ate10P) reachedEat10P = true; else generationsTakenToEat10P++; }
 
         // per locus mena haming
-        for (int i =0; i < dnaLenth; i++)
+        Parallel.For(0, dnaLenth, i =>
         {
             int[] nk = new int[Enum.GetValues(typeof(ICreature.MoveAction)).Length];
-            foreach(var p in prey.population)
+            foreach (var p in prey.population)
             {
                 nk[(int)p.genes[i]]++;
             }
 
             float sumNk = 0;
-            foreach(var n in nk) { sumNk += n*n; }
+            foreach (var n in nk) { sumNk += n * n; }
             popDiversityP += ((preyPopulationSize * preyPopulationSize) - sumNk) * 0.5f;
 
             UDLRGeneDistP += new float4(nk[0], nk[1], nk[2], nk[3]);
-        }
+        });
 
         popDiversityP /= (preyPopulationSize * (preyPopulationSize - 1)) * 0.5f;
         popDiversityP /= dnaLenth;
@@ -383,7 +385,7 @@ public class Manager : MonoBehaviour
         if (!reachedEat10H) { if (ate10H) reachedEat10H = true; else generationsTakenToEat10H++; }
 
         // per locus mena haming
-        for (int i = 0; i < dnaLenth; i++)
+        Parallel.For(0, dnaLenth, i =>
         {
             int[] nk = new int[Enum.GetValues(typeof(ICreature.MoveAction)).Length];
             foreach (var p in hunters.population)
@@ -392,11 +394,11 @@ public class Manager : MonoBehaviour
             }
 
             float sumNk = 0;
-            foreach (var n in nk) { sumNk += n*n; }
+            foreach (var n in nk) { sumNk += n * n; }
             popDiversityH += ((hunterPopulationSize * hunterPopulationSize) - sumNk) * 0.5f;
 
             UDLRGeneDistH += new float4(nk[0], nk[1], nk[2], nk[3]);
-        }
+        });
 
         popDiversityH /= (hunterPopulationSize * (hunterPopulationSize - 1)) * 0.5f;
         popDiversityH /= dnaLenth;
