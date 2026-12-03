@@ -2656,10 +2656,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 911457d9589af59408378cb9848b5ff6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Manager
-  maxGenerations: 15
-  timePerGeneration: 15
-  hunterPopulationSize: 25
-  preyPopulationSize: 25
+  maxGenerations: 16
+  timePerGeneration: 20
+  hunterPopulationSize: 50
+  preyPopulationSize: 50
   preyFitFunc: 0
   hunterFitFunc: 0
   preyCrossover: 0
