@@ -3,25 +3,31 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# input file and output folder
 CSV_PATH = "LoggedMetrics.csv"
 OUT_DIR = "figures"
 
+# read the csv and tidy the column names
 df = pd.read_csv(CSV_PATH)
 df.columns = df.columns.str.strip().str.lstrip("~")
+# drop the empty column made by the trailing comma
 df = df.loc[:, ~df.columns.str.startswith("Unnamed")]
 os.makedirs(OUT_DIR, exist_ok=True)
 
-BASELINE = "SinglePoint"
+# settings, none means use all rows
+BASELINE = None
 LAST_N = 10
-HUNTER_FUNCTION = "huntingMachine"
-PREY_FUNCTION = "effectiveHealthTimesFood"
+HUNTER_FUNCTION = None
+PREY_FUNCTION = None
 CROSSOVER = None
 
+# column names used in several places
 PREY_FN = "prey fitness function"
 HUNTER_FN = "hunter fitness function"
 PREY_CX = "prey crossover method"
 HUNTER_CX = "hunter crossover method"
 
+# remove spaces from the text columns
 for c in (PREY_FN, HUNTER_FN, PREY_CX, HUNTER_CX):
     df[c] = df[c].astype(str).str.strip()
 
@@ -32,15 +38,17 @@ df["condition"] = np.where(df[PREY_CX] == df[HUNTER_CX], df[PREY_CX], df[PREY_CX
 if "repeat" not in df.columns:
     df["repeat"] = df.groupby(["condition", PREY_FN, HUNTER_FN, "generation"]).cumcount()
 
-# full keeps every fitness function for the fitness function chart
+# full keeps every fitness function, only the crossover filter applies to it
 full = df.copy()
 if CROSSOVER is not None:
     full = full[full["condition"] == CROSSOVER]
+# the two function filters apply to df, which feeds the crossover charts
 if HUNTER_FUNCTION is not None:
     df = df[df[HUNTER_FN] == HUNTER_FUNCTION]
 if PREY_FUNCTION is not None:
     df = df[df[PREY_FN] == PREY_FUNCTION]
 
+# conditions in the data and the baseline used by the supplementary charts
 conditions = list(df["condition"].unique())
 baseline = BASELINE if BASELINE in conditions else conditions[0]
 base_df = df[df["condition"] == baseline]
@@ -49,17 +57,20 @@ base_df = df[df["condition"] == baseline]
 def agg(data, col):
     # mean and sd per generation, sd is 0 when there is one run
     s = data.groupby("generation")[col].agg(["mean", "std"]).fillna(0)
+    # x is the generations, m is the mean, last value is the sd
     return s.index.to_numpy(), s["mean"].to_numpy(), s["std"].to_numpy()
 
 
 def save(fig, name):
+    # tidy the layout then write the png to the output folder
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, name), dpi=150)
 
 
 def line_band(ax, col, title, ylabel):
-    # one line per condition with a band of one sd
+    # one line per condition with a band of one sd either side of the mean
     for c in conditions:
+        # x is generation, m is mean, s is sd
         x, m, s = agg(df[df["condition"] == c], col)
         ax.plot(x, m, label=c)
         ax.fill_between(x, m - s, m + s, alpha=0.2)
@@ -70,38 +81,42 @@ def line_band(ax, col, title, ylabel):
     ax.grid(alpha=0.3)
 
 
+# learning curves, hunters on the left and prey on the right
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 line_band(axes[0], "mean prey eaten", "Hunters: mean prey eaten", "Mean prey eaten per hunter")
 line_band(axes[1], "mean berries eaten", "Prey: mean berries eaten", "Mean berries eaten per prey")
 save(fig, "learning_curves.png")
 
-# one coevolution chart per condition
+# one coevolution chart per condition, hunter mean prey eaten on the left axis and prey survival rate on the right
 for c in conditions:
     sub = df[df["condition"] == c]
     fig, ax1 = plt.subplots(figsize=(9, 5))
+    # hm is hunter mean prey eaten, ps is prey survival rate, both per generation
     x, hm, _ = agg(sub, "mean prey eaten")
     _, ps, _ = agg(sub, "prey survival rate")
+    # l1 and l2 are the line handles for the combined legend
     l1 = ax1.plot(x, hm, color="tab:red", label="Hunter mean prey eaten")
     ax1.set_xlabel("Generation")
     ax1.set_ylabel("Hunter mean prey eaten", color="tab:red")
+    # ax2 shares the x axis with ax1 and holds the right hand axis
     ax2 = ax1.twinx()
     l2 = ax2.plot(x, ps, color="tab:blue", label="Prey survival rate")
     ax2.set_ylabel("Prey survival rate", color="tab:blue")
     ax1.legend(l1 + l2, [l.get_label() for l in l1 + l2], loc="best")
     ax1.set_title(f"Coevolution ({c})")
     ax1.grid(alpha=0.3)
+    # safe is the condition name with symbols swapped for underscores, used in the file name
     safe = "".join(ch if ch.isalnum() else "_" for ch in c)
     save(fig, f"coevolution_{safe}.png")
 
+# final rows keep the last n generations, last gen is the final generation
 last_gen = df["generation"].max()
 final_df = df[df["generation"] > last_gen - LAST_N]
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 for ax, (col, title) in zip(axes, [("mean prey eaten", "Hunters: mean prey eaten"), ("mean berries eaten", "Prey: mean berries eaten")]):
-    # one value per repeat for each crossover condition
+    # data holds one list per condition, each value is the mean of one repeat over the last generations
     data = [final_df[final_df["condition"] == c].groupby("repeat")[col].mean().to_numpy() for c in conditions]
     ax.boxplot(data)
-    for k, d in enumerate(data):
-        ax.scatter([k + 1] * len(d), d, color="black", s=14, zorder=3)
     ax.set_xticks(range(1, len(conditions) + 1))
     ax.set_xticklabels(conditions)
     ax.set_title(f"{title}\nMean of last {LAST_N} generations, one point per repeat")
@@ -111,18 +126,21 @@ for ax, (col, title) in zip(axes, [("mean prey eaten", "Hunters: mean prey eaten
     ax.grid(axis="y", alpha=0.3)
 save(fig, "crossover_boxplot.png")
 
+# diversity over generations, prey on the left and hunters on the right
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 line_band(axes[0], "prey population diversity", "Prey population diversity", "Diversity")
 line_band(axes[1], "hunter population diversity", "Hunter population diversity", "Diversity")
 save(fig, "diversity_over_generations.png")
 
+# pairs holds the diversity column, the performance column and the panel label
 pairs = [
     ("prey population diversity", "mean berries eaten", "Prey"),
     ("hunter population diversity", "mean prey eaten", "Hunters"),
 ]
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+# xc is the diversity column, yc is the performance column, label names the panel
 for ax, (xc, yc, label) in zip(axes, pairs):
-    # colour by generation for one condition, by condition otherwise
+    # one condition colours points by generation, several conditions colour by condition
     if len(conditions) == 1:
         sc = ax.scatter(df[xc], df[yc], c=df["generation"], cmap="viridis", s=18)
         fig.colorbar(sc, ax=ax, label="Generation")
@@ -137,12 +155,14 @@ for ax, (xc, yc, label) in zip(axes, pairs):
     ax.grid(alpha=0.3)
 save(fig, "diversity_vs_performance.png")
 
+# metrics holds the two performance columns for the threshold bar chart
 metrics = [
     ("mean prey eaten", "Hunters: mean prey eaten"),
     ("mean berries eaten", "Prey: mean berries eaten"),
 ]
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 for ax, (col, title) in zip(axes, metrics):
+    # series maps each condition to its generations and mean values
     series = {}
     for c in conditions:
         x, m, _ = agg(df[df["condition"] == c], col)
@@ -151,6 +171,7 @@ for ax, (col, title) in zip(axes, metrics):
     lo = min(m.min() for _, m in series.values())
     hi = max(m.max() for _, m in series.values())
     thr = lo + 0.9 * (hi - lo)
+    # gens holds the first generation at or above thr for each condition, argmax returns 0 when none reach it
     gens = [x[np.argmax(m >= thr)] for x, m in series.values()]
     ax.bar([str(c) for c in series], gens)
     ax.set_title(f"{title}\nGenerations to reach {thr:.3g} (90% of observed range)")
@@ -158,9 +179,10 @@ for ax, (col, title) in zip(axes, metrics):
     ax.grid(axis="y", alpha=0.3)
 save(fig, "generations_to_threshold.png")
 
+# supplementary fitness charts for the baseline condition, one panel per role
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 for ax, p in zip(axes, ["prey", "hunter"]):
-    # mx and mn are max and min fitness, sd is the logged fitness sd
+    # p is the role, the rest are the logged fitness statistics for it
     x, mean, _ = agg(base_df, f"mean {p} fitness")
     _, med, _ = agg(base_df, f"median {p} fitness")
     _, mx, _ = agg(base_df, f"max {p} fitness")
@@ -170,6 +192,7 @@ for ax, p in zip(axes, ["prey", "hunter"]):
     ax.plot(x, med, label="Median")
     ax.plot(x, mx, label="Max", linestyle="--")
     ax.plot(x, mn, label="Min", linestyle="--")
+    # band is the mean plus or minus the logged sd
     ax.fill_between(x, mean - sd, mean + sd, alpha=0.2, label="Mean ± SD")
     ax.set_title(f"{p.capitalize()} fitness ({baseline})")
     ax.set_xlabel("Generation")
@@ -178,8 +201,10 @@ for ax, p in zip(axes, ["prey", "hunter"]):
     ax.grid(alpha=0.3)
 save(fig, "supp_fitness.png")
 
+# supplementary distance charts for the baseline condition, one panel per role
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 for ax, p in zip(axes, ["prey", "hunter"]):
+    # mean and med are the mean and median distance travelled per generation
     x, mean, _ = agg(base_df, f"mean distance {p} travelled")
     _, med, _ = agg(base_df, f"median distance {p} travelled")
     ax.plot(x, mean, label="Mean")
@@ -191,7 +216,9 @@ for ax, p in zip(axes, ["prey", "hunter"]):
     ax.grid(alpha=0.3)
 save(fig, "supp_distance.png")
 
+# supplementary survival chart, both roles on one set of axes
 fig, ax = plt.subplots(figsize=(9, 5))
+# col is the survival column and label is its legend text
 for col, label in [("prey survival rate", "Prey survival rate"), ("hunter survival rate", "Hunter survival rate")]:
     x, m, _ = agg(base_df, col)
     ax.plot(x, m, label=label)
@@ -202,15 +229,9 @@ ax.legend()
 ax.grid(alpha=0.3)
 save(fig, "supp_survival.png")
 
-# fitness function chart, only runs that reached the final generation are compared
-gmax = full["generation"].max()
-for fn_col in (HUNTER_FN, PREY_FN):
-    done = full.groupby(fn_col)["generation"].max()
-    skipped = [str(n) for n in done[done < gmax].index]
-    if skipped:
-        print(f"skipped incomplete runs for {fn_col}: {', '.join(skipped)}")
-
+# fitness function boxplots, four panels with one box per function
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+# panels holds the function column, the metric and the title for each panel
 panels = [
     (HUNTER_FN, "mean prey eaten", "Hunters: mean prey eaten"),
     (HUNTER_FN, "hunter survival rate", "Hunters: survival rate"),
@@ -218,32 +239,36 @@ panels = [
     (PREY_FN, "prey survival rate", "Prey: survival rate"),
 ]
 for ax, (fn_col, metric, title) in zip(axes.ravel(), panels):
-    done = full.groupby(fn_col)["generation"].max()
-    names = list(done[done == gmax].index)
-    means, errs = [], []
+    # names lists the functions in this column, data holds one list per function
+    names = list(full[fn_col].unique())
+    data = []
     for n in names:
-        sub = full[(full[fn_col] == n) & (full["generation"] > gmax - LAST_N)]
-        # one value per condition and repeat, error bar is the sd across them
-        vals = sub.groupby(["condition", "repeat"])[metric].mean().to_numpy()
-        means.append(vals.mean())
-        errs.append(vals.std(ddof=1) if len(vals) > 1 else 0)
-    ax.bar(range(len(names)), means, yerr=errs, capsize=4)
-    ax.set_xticks(range(len(names)))
+        # sub keeps the last n generations of this function runs
+        sub = full[full[fn_col] == n]
+        sub = sub[sub["generation"] > sub["generation"].max() - LAST_N]
+        # one value per condition and repeat, the mean over the last generations
+        data.append(sub.groupby(["condition", "repeat"])[metric].mean().to_numpy())
+    ax.boxplot(data)
+    ax.set_xticks(range(1, len(names) + 1))
     ax.set_xticklabels(names, rotation=60, ha="right")
-    ax.set_title(f"{title}\nMean of last {LAST_N} generations, error bars show SD across repeats")
+    ax.set_title(f"{title}\nMean of last {LAST_N} generations, one point per repeat")
     ax.set_xlabel("Fitness function")
     ax.set_ylabel(metric)
     ax.grid(axis="y", alpha=0.3)
-save(fig, "fitness_function_chart.png")
+save(fig, "fitness_function_boxplot.png")
 
 # action share per condition, prey on the left and hunters on the right
 actions = ["up", "down", "left", "right"]
 fig, axes = plt.subplots(len(conditions), 2, figsize=(13, 3.2 * len(conditions)), squeeze=False, sharey=True)
+# i is the row for a condition, c is its name
 for i, c in enumerate(conditions):
     sub = df[df["condition"] == c]
+    # j is the column, p is the role
     for j, p in enumerate(["prey", "hunter"]):
         ax = axes[i][j]
+        # cols lists the four action count columns for this role
         cols = [f"{p} {a} action count" for a in actions]
+        # means is the mean count per generation, shares turns the counts into fractions that sum to 1
         means = sub.groupby("generation")[cols].mean()
         shares = means.div(means.sum(axis=1), axis=0)
         ax.stackplot(shares.index.to_numpy(), shares.to_numpy().T, labels=[a.capitalize() for a in actions])
