@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # input file and output folder
-CSV_PATH = "LoggedMetrics.csv"
+CSV_PATH = "LoggedMetrics-0412.csv"
 OUT_DIR = "figures"
 
 # read the csv and tidy the column names
@@ -15,8 +15,8 @@ df = df.loc[:, ~df.columns.str.startswith("Unnamed")]
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # settings, none means use all rows
-BASELINE = None
-LAST_N = 10
+BASELINE = "SinglePoint"
+LAST_N = 5
 HUNTER_FUNCTION = None
 PREY_FUNCTION = None
 CROSSOVER = None
