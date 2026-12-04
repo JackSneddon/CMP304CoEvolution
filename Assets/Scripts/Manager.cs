@@ -188,8 +188,8 @@ public class Manager : MonoBehaviour
 
     private void MakeTimescales()
     {
-        //Time.timeScale = timescale;
-        dt = 1 / 60f;
+        Time.timeScale = timescale;
+        dt = Time.fixedDeltaTime;
 
         Chromosome.distSpeeds = new float[3]
         {
@@ -199,7 +199,7 @@ public class Manager : MonoBehaviour
         };
     }
 
-    public void Update()
+    public void FixedUpdate()
     {
         if(simulating)
         {
@@ -207,12 +207,9 @@ public class Manager : MonoBehaviour
 
             if (timeLeft > 0) // keep runnign current sim
             {
-                for(int i =0; i < timescale && timeLeft >0; i++)
-                {
-                    timeLeft -= dt;
+                timeLeft -= dt;
 
-                    UpdateAndMoveCreatures();
-                }
+                UpdateAndMoveCreatures();
             }
             else // sim over, new generation time
             {

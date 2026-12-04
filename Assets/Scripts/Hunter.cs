@@ -38,7 +38,7 @@ public class Hunter : MonoBehaviour, ICreature
         lastPos = transform.position;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         lastPos = transform.position;
     }
@@ -83,7 +83,6 @@ public class Hunter : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        lastPos = transform.position;
         if (isDead) return;
         var dir = new Vector3(0, 0, 0);
         switch (action)

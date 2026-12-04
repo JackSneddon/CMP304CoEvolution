@@ -41,9 +41,10 @@ public class Prey : MonoBehaviour, ICreature
         action = ICreature.MoveAction.Up;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        
+        lastPos = transform.position;
+
     }
 
     public void Init(int stateSize)
@@ -86,7 +87,6 @@ public class Prey : MonoBehaviour, ICreature
 
     public void ApplyAction()
     {
-        lastPos = transform.position;
         if (isDead) return;
 
         var dir = new Vector3(0,0,0);

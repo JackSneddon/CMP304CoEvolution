@@ -109,6 +109,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prey
   berriesEaten: 0
   health: 10
+  damage: 0
+  distanceTravelled: 1
   alive: {fileID: 1233487670726567153, guid: 5d2e7b4d0a0024c4095401e68b6fe452, type: 3}
   dead: {fileID: -7649988536462301368, guid: 86ee0f58d0f6024458c6bfcff3e93b1d, type: 3}
   lastPos: {x: 0, y: 0, z: 0}
@@ -135,9 +137,9 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 7
 --- !u!58 &8420511841667636140
 CircleCollider2D:
