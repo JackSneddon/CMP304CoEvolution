@@ -2660,20 +2660,20 @@ MonoBehaviour:
   timePerGeneration: 45
   hunterPopulationSize: 50
   preyPopulationSize: 50
-  preyFitFunc: 4
-  hunterFitFunc: 9
+  preyFitFunc: 2
+  hunterFitFunc: 10
   preyCrossover: 3
   hunterCrossover: 4
-  mutationRate: 0.01
-  parent1TopPopulationPercent: 0.75
-  parent2TopPopulationPercent: 0.55
+  mutationRate: 0.05
+  parent1TopPopulationPercent: 0.25
+  parent2TopPopulationPercent: 0.45
   crossoverUsesElitism: 0
   hunterSpawnpoint: {fileID: 8317910741355501291}
   preySpawnpoint: {fileID: 4394744321589837096}
   hunterPrefab: {fileID: 4446826689385315825, guid: 755aebcf8dd3c2546bf005829bffe4e7, type: 3}
   preyPrefab: {fileID: 5139605386492381753, guid: 9ac6a65199e50e94e9096676b31b48a9, type: 3}
   berryPrefab: {fileID: 3666533116068923357}
-  runVarianceTests: 1
+  runVarianceTests: 0
   timescale: 100
   allHunters: []
   allPrey: []

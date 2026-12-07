@@ -191,11 +191,10 @@ public class Manager : MonoBehaviour
         Time.timeScale = timescale;
         dt = Time.fixedDeltaTime;
 
-        Chromosome.distSpeeds = new float[3]
+        Chromosome.distSpeeds = new float[2]
         {
-            dt*1.5f,
-            dt*9f,
-            dt*15f,
+            dt*3f,
+            dt*10f,
         };
     }
 
