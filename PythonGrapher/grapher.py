@@ -5,7 +5,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # input file and output folder
-CSV_PATH = "LoggedMetrics.csv"
+CSV_PATH = "LoggedMetrics-0712.csv"
 OUT_DIR = "figures"
 
 # read the csv and tidy the column names
