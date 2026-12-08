@@ -35,6 +35,10 @@ public class Manager : MonoBehaviour
 
     [Header("Util")]
     public bool runVarianceTests = false;
+    public bool runMutationSweep = false;
+    public float mutationSweepStep = 0.01f;
+    public bool runSecondParentSweep = false;
+    public float parentSweepStep = 0.01f;
     public float timescale;
     public static Rect bounds;
 
@@ -63,6 +67,8 @@ public class Manager : MonoBehaviour
 
     int settingsPerm = 0;
     List<Tuple<CrossoverFunctions.CrossoverMethod, SwapableFunctions.FitnessHeuristics, SwapableFunctions.FitnessHeuristics>> crossPFitHFitPermutations;
+    List<float> mutationSweep;
+    List<float> parentSweep;
 
     public void Awake()
     {
@@ -81,6 +87,18 @@ public class Manager : MonoBehaviour
                         ));
                 }
             }
+        }
+
+        mutationSweep = new List<float>();
+        for (float s = 0; s <= 1f; s += mutationSweepStep)
+        {
+            mutationSweep.Add(Mathf.Min(1f, s));
+        }
+
+        parentSweep = new List<float>();
+        for (float s = 0; s <= 1f; s += parentSweepStep)
+        {
+            parentSweep.Add(Mathf.Min(1f, s));
         }
 
         // write csv headings
@@ -121,7 +139,9 @@ public class Manager : MonoBehaviour
             "hunter fitness function,"
             +
             "prey crossover method," +
-            "hunter crossover method,"
+            "hunter crossover method," +
+            "mutation rate," + 
+            "second parent selection,"
             );
 
         writer.Close();
@@ -136,6 +156,15 @@ public class Manager : MonoBehaviour
             cross = preyCrossover;
             preyFit = preyFitFunc;
             hunterFit = hunterFitFunc;
+
+            if (runMutationSweep)
+            {
+                mutationRate = mutationSweep[settingsPerm % mutationSweep.Count];
+            }
+            else if (runSecondParentSweep)
+            {
+                parent2TopPopulationPercent = parentSweep[settingsPerm % parentSweep.Count];
+            }
         }
         else // catchg incase I didn't update these properly elesewhere
         {
@@ -224,13 +253,25 @@ public class Manager : MonoBehaviour
 
                 if (generation >= maxGenerations) // end sim
                 {
-                    if(++settingsPerm >= crossPFitHFitPermutations.Count || !runVarianceTests)
+                    settingsPerm++;
+
+                    if (runVarianceTests && settingsPerm < crossPFitHFitPermutations.Count)
+                    {
+                        Init(crossPFitHFitPermutations[settingsPerm].Item1, crossPFitHFitPermutations[settingsPerm].Item2, crossPFitHFitPermutations[settingsPerm].Item3);
+                    }
+                    else if (runMutationSweep && settingsPerm < mutationSweep.Count)
+                    {
+                        Init(preyCrossover, preyFitFunc, hunterFitFunc);
+                    }
+                    else if (runSecondParentSweep && settingsPerm < parentSweep.Count)
+                    {
+                        Init(preyCrossover, preyFitFunc, hunterFitFunc);
+                    }
+                    else // finsh the sim
                     {
                         StopGame();
                         return;
                     }
-
-                    Init(crossPFitHFitPermutations[settingsPerm].Item1, crossPFitHFitPermutations[settingsPerm].Item2, crossPFitHFitPermutations[settingsPerm].Item3);
                 }
                 else // new generation time
                 {
@@ -437,7 +478,9 @@ public class Manager : MonoBehaviour
             hunterFitFunc.ToString() + ","
             +
             preyCrossover.ToString() + "," +
-            hunterCrossover.ToString()
+            hunterCrossover.ToString() + "," + 
+            mutationRate + "," +
+            parent2TopPopulationPercent
             );
 
         writer.Close();
