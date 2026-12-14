@@ -145,7 +145,7 @@ public class Manager : MonoBehaviour
             );
 
         writer.Close();
-
+        random = new System.Random();
         Init(crossPFitHFitPermutations[0].Item1, crossPFitHFitPermutations[0].Item2, crossPFitHFitPermutations[0].Item3);
     }
 
@@ -194,8 +194,6 @@ public class Manager : MonoBehaviour
         GeneticPopulation.parent1TopPopulationPercent = parent1TopPopulationPercent;
         GeneticPopulation.parent2TopPopulationPercent = parent2TopPopulationPercent;
         GeneticPopulation.crossoverUsesElitism = crossoverUsesElitism;
-
-        random = new System.Random(8);
 
         hunters = new GeneticPopulation(hunterPopulationSize, random, HunterFitness, mutationRate);
         prey = new GeneticPopulation(preyPopulationSize, random, PreyFitness, mutationRate);

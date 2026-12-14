@@ -2656,7 +2656,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 911457d9589af59408378cb9848b5ff6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Manager
-  maxGenerations: 45
+  maxGenerations: 10000
   timePerGeneration: 45
   hunterPopulationSize: 50
   preyPopulationSize: 50
@@ -2664,9 +2664,9 @@ MonoBehaviour:
   hunterFitFunc: 0
   preyCrossover: 2
   hunterCrossover: 4
-  mutationRate: 0.05
+  mutationRate: 0.075
   parent1TopPopulationPercent: 0.25
-  parent2TopPopulationPercent: 0.45
+  parent2TopPopulationPercent: 0.2
   crossoverUsesElitism: 1
   hunterSpawnpoint: {fileID: 8317910741355501291}
   preySpawnpoint: {fileID: 4394744321589837096}
@@ -2676,7 +2676,7 @@ MonoBehaviour:
   runVarianceTests: 0
   runMutationSweep: 0
   mutationSweepStep: 0.01
-  runSecondParentSweep: 1
+  runSecondParentSweep: 0
   parentSweepStep: 0.01
   timescale: 100
   allHunters: []

@@ -21,7 +21,7 @@ public class CrossoverFunctions
         //Heuristic,
     }
 
-    private static System.Random random = new System.Random(8);
+    private static System.Random random = new System.Random();
     private static int crossOvers = 3;
 
     public static Dictionary<CrossoverMethod, Func<DNA, DNA, DNA>> methods = new Dictionary<CrossoverMethod, Func<DNA, DNA, DNA>>()
