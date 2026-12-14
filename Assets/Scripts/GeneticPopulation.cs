@@ -95,6 +95,6 @@ public class GeneticPopulation
     {
         int frac = Mathf.FloorToInt(population.Count * bestXpercent);
         int randomIndex = random.Next(frac);
-        return population[randomIndex + (population.Count-frac)];
+        return population[Mathf.Clamp(randomIndex + (population.Count - frac), 0, population.Count-1)];
     }
 }

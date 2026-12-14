@@ -96,7 +96,7 @@ public class Manager : MonoBehaviour
         }
 
         parentSweep = new List<float>();
-        for (float s = 0; s <= 1f; s += parentSweepStep)
+        for (float s = parentSweepStep; s <= 1f; s += parentSweepStep)
         {
             parentSweep.Add(Mathf.Min(1f, s));
         }
