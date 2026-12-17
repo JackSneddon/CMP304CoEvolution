@@ -694,4 +694,8 @@ public class Manager : MonoBehaviour
     public void Set1stParent(float v) { parent1TopPopulationPercent = v; }
     public void Set2ndParent(float v) { parent2TopPopulationPercent = v; }
     public void SetElitism(bool v) { crossoverUsesElitism = v; }
+    public void SetPreyHeuristic(int h) { preyFitFunc = (FitnessHeuristics)h; }
+    public void SetHunterHeuristic(int h) { hunterFitFunc = (FitnessHeuristics)h; }
+    public void SetPreyCrossover(int h) { preyCrossover = (CrossoverFunctions.CrossoverMethod)h; }
+    public void SetHunterCrossover(int h) { hunterCrossover = (CrossoverFunctions.CrossoverMethod)h; }
 }
