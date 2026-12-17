@@ -146,7 +146,8 @@ public class Manager : MonoBehaviour
 
         writer.Close();
         random = new System.Random();
-        Init(crossPFitHFitPermutations[0].Item1, crossPFitHFitPermutations[0].Item2, crossPFitHFitPermutations[0].Item3);
+        
+        simulating = false;
     }
 
     private void Init(CrossoverFunctions.CrossoverMethod cross, SwapableFunctions.FitnessHeuristics preyFit, SwapableFunctions.FitnessHeuristics hunterFit)
@@ -680,4 +681,17 @@ public class Manager : MonoBehaviour
             allPrey[idx].berriesEaten
             );
     }
+
+
+    // var update functions
+    public void StartPlay() { Init(crossPFitHFitPermutations[0].Item1, crossPFitHFitPermutations[0].Item2, crossPFitHFitPermutations[0].Item3); simulating = true; }
+    public void SetMaxGens(float v) { maxGenerations = (int)v; }
+    public void SetTimePerGen(float v) { timePerGeneration = (int)v; }
+    public void SetHunterPop(float v) { hunterPopulationSize = (int)v; }
+    public void SetPreyPop(float v) { preyPopulationSize = (int)v; }
+    public void SetTimescale(float v) { timescale = v; }
+    public void SetMutationRate(float v) { mutationRate = v; }
+    public void Set1stParent(float v) { parent1TopPopulationPercent = v; }
+    public void Set2ndParent(float v) { parent2TopPopulationPercent = v; }
+    public void SetElitism(bool v) { crossoverUsesElitism = v; }
 }
