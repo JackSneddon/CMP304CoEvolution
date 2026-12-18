@@ -14,6 +14,12 @@ public class SliderUtil : MonoBehaviour
         text = transform.GetComponentInChildren<TextMeshProUGUI>();
         slider.onValueChanged.AddListener(UpdateVals);
     }
+    private void Awake()
+    {
+        slider = GetComponent<Slider>();
+        text = transform.GetComponentInChildren<TextMeshProUGUI>();
+        slider.onValueChanged.AddListener(UpdateVals);
+    }
 
     public void UpdateVals(float val)
     {

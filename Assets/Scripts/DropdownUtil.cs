@@ -30,6 +30,20 @@ public class DropdownUtil : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        dropdown = GetComponent<TMP_Dropdown>();
+        switch (selecting)
+        {
+            case SupportedEnums.Crossover:
+                MakeOptions(CrossoverFunctions.CrossoverMethod.FirstParent);
+                break;
+            case SupportedEnums.Heuristic:
+                MakeOptions(SwapableFunctions.FitnessHeuristics.effectiveHealthTimesFood);
+                break;
+        }
+    }
+
     void MakeOptions(Enum type)
     {
         Type t = type.GetType();
